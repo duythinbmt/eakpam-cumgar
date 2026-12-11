@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { OriginCard, type OriginCardKit } from "@/components/player/origin-card";
@@ -27,7 +28,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-export function SquadGrid({ players, referenceYear, kit }: { players: SquadPlayer[]; referenceYear: number; kit: OriginCardKit }) {
+export function SquadGrid({ players, referenceYear, kit, teamSlug }: { players: SquadPlayer[]; referenceYear: number; kit: OriginCardKit; teamSlug: string }) {
   const t = useTranslations("squad");
   const tPos = useTranslations("positions");
   const [position, setPosition] = useState<Position | "all">("all");
@@ -82,6 +83,7 @@ export function SquadGrid({ players, referenceYear, kit }: { players: SquadPlaye
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p) => (
             <li key={p.id} className={cn(p.status === "left" && "opacity-60 grayscale")}>
+              <Link href={`/${teamSlug}/players/${p.id}`} className="block rounded-xl transition-transform hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
               <OriginCard
                 compact
                 referenceYear={referenceYear}
@@ -97,6 +99,7 @@ export function SquadGrid({ players, referenceYear, kit }: { players: SquadPlaye
                   stats: p.stats,
                 }}
               />
+              </Link>
               {p.status !== "active" && (
                 <p className="label-caps mt-2 text-center text-ink-soft">{t(`badge.${p.status}`)}</p>
               )}

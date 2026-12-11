@@ -350,7 +350,8 @@
     "noScorers": "Chưa ai ghi bàn. Hạt cà phê đầu tiên đang chờ.",
     "viewSquad": "Xem đội hình ({count} người)",
     "outstanding": "Còn nợ",
-    "viewReport": "Xem báo cáo trận →"
+    "viewReport": "Xem báo cáo trận →",
+    "allTime": "Toàn thời gian"
   },
   "squad": {
     "title": "Đội hình",
@@ -596,5 +597,92 @@
     "bulkUnpaid": "Chưa đóng",
     "markedPaid": "Đã đánh dấu {count} khoản đã đóng.",
     "markedUnpaid": "Đã chuyển {count} khoản về chưa đóng."
+  },
+  "period": {
+    "label": "Khoảng thời gian",
+    "all": "Toàn thời gian",
+    "seasons": "Mùa giải",
+    "years": "Theo năm",
+    "year": "Năm {year}"
+  },
+  "stats": {
+    "title": "Thống kê",
+    "podium": "Vua phá lưới",
+    "goalsUnit": "bàn",
+    "place": "Hạng {place}",
+    "leaderboard": "Bảng xếp hạng",
+    "tabs": {
+      "goals": "Ghi bàn",
+      "appearances": "Ra sân",
+      "attendance": "Chuyên cần",
+      "efficiency": "Hiệu suất",
+      "mvp": "MVP"
+    },
+    "efficiencyHint": "Bàn/trận, chỉ tính cầu thủ đá từ {min} trận trở lên.",
+    "empty": "Chưa có số liệu cho khoảng thời gian này.",
+    "cardMeta": "{matches} trận · {goals} bàn · {att}% chuyên cần",
+    "col": {
+      "player": "Cầu thủ",
+      "matches": "Trận",
+      "goals": "Bàn",
+      "perMatch": "Bàn/trận",
+      "attendance": "Chuyên cần",
+      "mvp": "MVP",
+      "wdl": "T-H-B"
+    }
+  },
+  "profile": {
+    "back": "Đội hình",
+    "status": {
+      "active": "Đang đá",
+      "paused": "Tạm nghỉ",
+      "left": "Đã rời đội"
+    },
+    "joined": "Gia nhập {date}",
+    "hatTricks": "{count} hat-trick",
+    "pokers": "{count} poker",
+    "numbers": "Chỉ số",
+    "tiles": {
+      "matches": "Trận",
+      "attendance": "Chuyên cần",
+      "goals": "Bàn thắng",
+      "perMatch": "Bàn/trận",
+      "mvp": "Xuất sắc",
+      "winRate": "Tỷ lệ thắng",
+      "streak": "Chuỗi ghi bàn",
+      "best": "Nhiều nhất 1 trận"
+    },
+    "record": "{w} thắng · {d} hòa · {l} thua (không tính nội bộ)",
+    "badge": {
+      "hatTrick": "Hat-trick",
+      "poker": "Poker"
+    },
+    "goalsByMonth": "Bàn thắng theo tháng",
+    "tooltip": "{goals} bàn · {matches} trận",
+    "showTable": "Xem dạng bảng",
+    "month": "Tháng",
+    "matches": "Trận",
+    "goals": "Bàn",
+    "fieldTypes": "Loại sân đã đá",
+    "fieldShare": "Sân {n}: {count} trận",
+    "noData": "Chưa có dữ liệu.",
+    "log": "Nhật ký trận",
+    "noMatches": "Chưa có trận nào trong khoảng thời gian này.",
+    "mvpBadge": "Cầu thủ xuất sắc",
+    "types": {
+      "friendly": "Giao hữu",
+      "internal": "Nội bộ",
+      "tournament": "Giải"
+    },
+    "fieldN": "Sân {n}",
+    "finance": "Tài chính",
+    "noFinance": "Chưa có khoản nào.",
+    "due": "Phải chung",
+    "paid": "Đã đóng",
+    "outstanding": "Còn nợ",
+    "payAll": "Trả hết {amount}",
+    "payAllTitle": "Trả hết: {name}",
+    "stampPaid": "Đã đóng",
+    "stampUnpaid": "Chưa đóng"
   }
 }

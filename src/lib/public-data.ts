@@ -238,3 +238,176 @@ export async function getBilling(teamId: string) {
   );
   return { people, totals };
 }
+
+export type LeaderboardEntry = {
+  playerId: string;
+  name: string;
+  fullName: string;
+  number: number | null;
+  position: "GK" | "DF" | "MF" | "FW" | null;
+  status: "active" | "paused" | "left";
+  matchesPlayed: number;
+  goals: number;
+  goalsPerMatch: number;
+  attendancePct: number;
+  mvpCount: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  hatTricks: number;
+};
+
+/** team_leaderboard for a period (cached per arguments). */
+export async function getLeaderboard(
+  teamId: string,
+  args: { p_from?: string; p_to?: string; p_season?: string },
+): Promise<LeaderboardEntry[]> {
+  "use cache";
+  cacheTag(tags.matches(teamId), tags.players(teamId));
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient().rpc("team_leaderboard", { p_team: teamId, ...args });
+  if (error) throw new Error(`Failed to load leaderboard: ${error.message}`);
+  return (data ?? []).map((r) => ({
+    playerId: r.player_id,
+    name: r.display_name || r.full_name,
+    fullName: r.full_name,
+    number: r.jersey_number,
+    position: r.player_position,
+    status: r.player_status,
+    matchesPlayed: r.matches_played,
+    goals: r.goals,
+    goalsPerMatch: Number(r.goals_per_match),
+    attendancePct: r.attendance_pct,
+    mvpCount: r.mvp_count,
+    wins: r.wins,
+    draws: r.draws,
+    losses: r.losses,
+    hatTricks: r.hat_tricks,
+  }));
+}
+
+export async function getPublicPlayer(teamId: string, playerId: string) {
+  "use cache";
+  cacheTag(tags.players(teamId));
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("players")
+    .select("id, full_name, display_name, jersey_number, birth_year, position, preferred_foot, status, joined_on, left_on, avatar_path")
+    .eq("team_id", teamId)
+    .eq("id", playerId)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load player: ${error.message}`);
+  return data ? { ...data, avatarUrl: publicAssetUrl(data.avatar_path) } : null;
+}
+
+export type ProfileStats = {
+  matches_played: number;
+  goals: number;
+  goals_per_match: number;
+  attendance_pct: number;
+  mvp_count: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  hat_tricks: number;
+  pokers: number;
+  win_rate_pct: number;
+  longest_scoring_streak: number;
+  max_goals_in_match: number;
+  best_match_id: string | null;
+  field_types: { "5": number; "7": number; "11": number };
+  goals_by_month: { month: string; goals: number; matches: number }[];
+  positions: { slot_key: string; count: number }[];
+};
+
+export async function getProfileStats(
+  teamId: string,
+  playerId: string,
+  args: { p_from?: string; p_to?: string; p_season?: string },
+): Promise<ProfileStats> {
+  "use cache";
+  cacheTag(tags.matches(teamId), tags.players(teamId));
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient().rpc("player_profile_stats", { p_player: playerId, ...args });
+  if (error) throw new Error(`Failed to load profile stats: ${error.message}`);
+  const d = (data ?? {}) as Partial<ProfileStats>;
+  return {
+    matches_played: d.matches_played ?? 0,
+    goals: d.goals ?? 0,
+    goals_per_match: Number(d.goals_per_match ?? 0),
+    attendance_pct: d.attendance_pct ?? 0,
+    mvp_count: d.mvp_count ?? 0,
+    wins: d.wins ?? 0,
+    draws: d.draws ?? 0,
+    losses: d.losses ?? 0,
+    hat_tricks: d.hat_tricks ?? 0,
+    pokers: d.pokers ?? 0,
+    win_rate_pct: d.win_rate_pct ?? 0,
+    longest_scoring_streak: d.longest_scoring_streak ?? 0,
+    max_goals_in_match: d.max_goals_in_match ?? 0,
+    best_match_id: d.best_match_id ?? null,
+    field_types: d.field_types ?? { "5": 0, "7": 0, "11": 0 },
+    goals_by_month: d.goals_by_month ?? [],
+    positions: d.positions ?? [],
+  };
+}
+
+export type MatchLogEntry = {
+  matchId: string;
+  playedAt: string;
+  type: "friendly" | "internal" | "tournament";
+  label: string;
+  goalsFor: number;
+  goalsAgainst: number;
+  side: string | null;
+  goals: number;
+  fieldType: number;
+  isMvp: boolean;
+  seasonId: string | null;
+};
+
+/** Every final match a player took part in, newest first. */
+export async function getPlayerMatchLog(teamId: string, playerId: string): Promise<MatchLogEntry[]> {
+  "use cache";
+  cacheTag(tags.matches(teamId));
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("match_participants")
+    .select(
+      "id, goals, side, matches!match_participants_match_id_fkey!inner(id, played_at, type, opponent_name, side_a_name, side_b_name, goals_for, goals_against, field_type, mvp_participant_id, season_id, status)",
+    )
+    .eq("team_id", teamId)
+    .eq("player_id", playerId)
+    .eq("matches.status", "final");
+  if (error) throw new Error(`Failed to load match log: ${error.message}`);
+  return data
+    .filter((r) => r.matches)
+    .map((r) => {
+      const m = r.matches;
+      return {
+        matchId: m.id,
+        playedAt: m.played_at,
+        type: m.type,
+        label: m.type === "internal" ? `${m.side_a_name ?? "A"} – ${m.side_b_name ?? "B"}` : (m.opponent_name ?? "—"),
+        goalsFor: m.goals_for,
+        goalsAgainst: m.goals_against,
+        side: r.side,
+        goals: r.goals,
+        fieldType: m.field_type,
+        isMvp: m.mvp_participant_id === r.id,
+        seasonId: m.season_id,
+      };
+    })
+    .sort((a, b) => b.playedAt.localeCompare(a.playedAt));
+}
+
+/** Today (yyyy-MM-dd) in the team's time zone, refreshed hourly. */
+export async function getTeamToday() {
+  "use cache";
+  cacheLife("hours");
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+}

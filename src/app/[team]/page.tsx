@@ -9,7 +9,8 @@ import { TeamCrest } from "@/components/layout/team-crest";
 import { EmptyState } from "@/components/states/empty-state";
 import { matchResult } from "@/lib/match-result";
 import { formatVnd } from "@/lib/money";
-import { getBilling, getLastMatch, getPinnedAnnouncements, getSquad } from "@/lib/public-data";
+import { getBilling, getLastMatch, getLeaderboard, getPinnedAnnouncements, getSeasons, getSquad, getTeamToday } from "@/lib/public-data";
+import { rankBy } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { getTeamBySlug } from "@/lib/teams";
 
@@ -19,19 +20,21 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
 
-  const [squad, announcements, lastMatch, billing, t, format] = await Promise.all([
+  const [squad, announcements, lastMatch, billing, seasons, today, t, format] = await Promise.all([
     getSquad(team.id),
     getPinnedAnnouncements(team.id),
     getLastMatch(team.id),
     getBilling(team.id),
+    getSeasons(team.id),
+    getTeamToday(),
     getTranslations(),
     getFormatter(),
   ]);
   const activeCount = squad.filter((p) => p.status !== "left").length;
-  const topScorers = squad
-    .filter((p) => p.stats.goals > 0)
-    .sort((a, b) => b.stats.goals - a.stats.goals)
-    .slice(0, 3);
+  // Top scorers of the current season (all time if no season covers today).
+  const season = seasons.find((s) => today >= s.starts_on && (!s.ends_on || today <= s.ends_on));
+  const board = await getLeaderboard(team.id, season ? { p_season: season.id } : {});
+  const topScorers = rankBy(board, "goals").slice(0, 3);
 
   return (
     <div className="space-y-8">
@@ -59,7 +62,7 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
           </div>
           <div className="px-4 py-4 sm:px-10">
             <dt className="label-caps text-crema">{t("hub.topGoals")}</dt>
-            <dd className="font-numeric text-4xl font-extrabold text-daquy">{topScorers[0]?.stats.goals ?? 0}</dd>
+            <dd className="font-numeric text-4xl font-extrabold text-daquy">{topScorers[0]?.goals ?? 0}</dd>
           </div>
           <div className="px-4 py-4 sm:px-10">
             <dt className="label-caps text-crema">{t("hub.outstanding")}</dt>
@@ -140,6 +143,7 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
               <Trophy className="size-6 text-daquy" aria-hidden="true" />
               {t("hub.topScorers")}
             </h2>
+            <p className="label-caps -mt-2 text-ink-soft">{season ? season.name : t("hub.allTime")}</p>
             {topScorers.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center">
                 <ElephantMascot pose="waiting" className="w-28" />
@@ -148,13 +152,21 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
             ) : (
               <ol className="grid gap-2">
                 {topScorers.map((p, i) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-2xl border-2 border-border bg-card p-3">
-                    <span className="font-numeric text-3xl font-extrabold text-ink-soft">{i + 1}</span>
-                    <span className="min-w-0 flex-1 truncate font-semibold">{p.displayName || p.fullName}</span>
-                    <span className="flex items-center gap-1 font-numeric text-2xl font-bold">
-                      <CoffeeBean className="size-5" />
-                      {p.stats.goals}
-                    </span>
+                  <li key={p.playerId}>
+                    <Link
+                      href={`/${team.slug}/players/${p.playerId}`}
+                      className={cn(
+                        "flex items-center gap-3 rounded-2xl border-2 bg-card p-3 hover:bg-accent",
+                        i === 0 ? "border-daquy" : "border-border",
+                      )}
+                    >
+                      <span className={cn("font-numeric text-3xl font-extrabold", i === 0 ? "text-daquy" : "text-ink-soft")}>{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
+                      <span className="flex items-center gap-1 font-numeric text-2xl font-bold">
+                        <CoffeeBean className="size-5" />
+                        {p.goals}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ol>

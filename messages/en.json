@@ -350,7 +350,8 @@
     "noScorers": "Nobody has scored yet. The first coffee bean is waiting.",
     "viewSquad": "View squad ({count} players)",
     "outstanding": "Outstanding",
-    "viewReport": "View match report →"
+    "viewReport": "View match report →",
+    "allTime": "All time"
   },
   "squad": {
     "title": "Squad",
@@ -596,5 +597,92 @@
     "bulkUnpaid": "Mark unpaid",
     "markedPaid": "Marked {count} as paid.",
     "markedUnpaid": "Moved {count} back to unpaid."
+  },
+  "period": {
+    "label": "Period",
+    "all": "All time",
+    "seasons": "Seasons",
+    "years": "By year",
+    "year": "Year {year}"
+  },
+  "stats": {
+    "title": "Stats",
+    "podium": "Top scorers",
+    "goalsUnit": "goals",
+    "place": "Place {place}",
+    "leaderboard": "Leaderboard",
+    "tabs": {
+      "goals": "Goals",
+      "appearances": "Appearances",
+      "attendance": "Attendance",
+      "efficiency": "Efficiency",
+      "mvp": "MVP"
+    },
+    "efficiencyHint": "Goals per match, players with at least {min} matches.",
+    "empty": "No stats for this period yet.",
+    "cardMeta": "{matches} matches · {goals} goals · {att}% attendance",
+    "col": {
+      "player": "Player",
+      "matches": "Matches",
+      "goals": "Goals",
+      "perMatch": "Per match",
+      "attendance": "Attendance",
+      "mvp": "MVP",
+      "wdl": "W-D-L"
+    }
+  },
+  "profile": {
+    "back": "Squad",
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "left": "Left the team"
+    },
+    "joined": "Joined {date}",
+    "hatTricks": "{count} hat-tricks",
+    "pokers": "{count} pokers",
+    "numbers": "Numbers",
+    "tiles": {
+      "matches": "Matches",
+      "attendance": "Attendance",
+      "goals": "Goals",
+      "perMatch": "Per match",
+      "mvp": "Player of the match",
+      "winRate": "Win rate",
+      "streak": "Scoring streak",
+      "best": "Best in a match"
+    },
+    "record": "{w} W · {d} D · {l} L (internal matches excluded)",
+    "badge": {
+      "hatTrick": "Hat-trick",
+      "poker": "Poker"
+    },
+    "goalsByMonth": "Goals per month",
+    "tooltip": "{goals} goals · {matches} matches",
+    "showTable": "Show as table",
+    "month": "Month",
+    "matches": "Matches",
+    "goals": "Goals",
+    "fieldTypes": "Pitch sizes played",
+    "fieldShare": "{n}-a-side: {count} matches",
+    "noData": "No data yet.",
+    "log": "Match log",
+    "noMatches": "No matches in this period.",
+    "mvpBadge": "Player of the match",
+    "types": {
+      "friendly": "Friendly",
+      "internal": "Internal",
+      "tournament": "Tournament"
+    },
+    "fieldN": "{n}-a-side",
+    "finance": "Money",
+    "noFinance": "Nothing to pay yet.",
+    "due": "Due",
+    "paid": "Paid",
+    "outstanding": "Outstanding",
+    "payAll": "Pay all {amount}",
+    "payAllTitle": "Pay all: {name}",
+    "stampPaid": "Paid",
+    "stampUnpaid": "Unpaid"
   }
 }
