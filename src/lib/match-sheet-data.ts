@@ -1,0 +1,110 @@
+import "server-only";
+import { TZDate } from "@date-fns/tz";
+import { format } from "date-fns";
+import { TEAM_TIME_ZONE } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+
+export type SheetPlayer = {
+  id: string;
+  name: string;
+  fullName: string;
+  number: number | null;
+  status: "active" | "paused" | "left";
+  frequency: number; // appearances in the last 10 final matches
+};
+
+export type SheetContext = {
+  players: SheetPlayer[];
+  kits: { id: string; name: string }[];
+  seasons: { id: string; name: string; startsOn: string; endsOn: string | null }[];
+  opponents: string[];
+  defaults: { fieldType: 5 | 7 | 11; kitId: string; roundingStep: 1 | 1000 | 5000 | 10000 };
+};
+
+const asField = (n: number | null | undefined): 5 | 7 | 11 => (n === 5 || n === 11 ? n : 7);
+const asStep = (n: number | null | undefined): 1 | 1000 | 5000 | 10000 =>
+  n === 1 || n === 5000 || n === 10000 ? n : 1000;
+
+/** Everything the match sheet needs, read with the admin session (RLS applies). */
+export async function getSheetContext(teamId: string): Promise<SheetContext> {
+  const supabase = await createClient();
+  const [team, players, kits, seasons, recent] = await Promise.all([
+    supabase.from("teams").select("default_field_type, default_kit_id, rounding_step").eq("id", teamId).single(),
+    supabase
+      .from("players")
+      .select("id, full_name, display_name, jersey_number, status")
+      .eq("team_id", teamId)
+      .order("jersey_number", { ascending: true, nullsFirst: false }),
+    supabase.from("kits").select("id, name").eq("team_id", teamId).order("sort_order"),
+    supabase.from("seasons").select("id, name, starts_on, ends_on").eq("team_id", teamId).order("starts_on", { ascending: false }),
+    supabase
+      .from("matches")
+      .select("id, field_type, kit_id, opponent_name, status, match_participants!match_participants_match_id_fkey(player_id)")
+      .eq("team_id", teamId)
+      .order("played_at", { ascending: false })
+      .limit(50),
+  ]);
+  for (const r of [team, players, kits, seasons, recent]) {
+    if (r.error) throw new Error(`Failed to load match sheet data: ${r.error.message}`);
+  }
+
+  const finals = (recent.data ?? []).filter((m) => m.status === "final");
+  const frequency = new Map<string, number>();
+  for (const m of finals.slice(0, 10)) {
+    for (const p of m.match_participants ?? []) {
+      if (p.player_id) frequency.set(p.player_id, (frequency.get(p.player_id) ?? 0) + 1);
+    }
+  }
+  const opponents = [...new Set(finals.map((m) => m.opponent_name?.trim()).filter((n): n is string => !!n))];
+  const last = finals[0];
+
+  return {
+    players: (players.data ?? []).map((p) => ({
+      id: p.id,
+      name: p.display_name || p.full_name,
+      fullName: p.full_name,
+      number: p.jersey_number,
+      status: p.status,
+      frequency: frequency.get(p.id) ?? 0,
+    })),
+    kits: kits.data ?? [],
+    seasons: (seasons.data ?? []).map((s) => ({ id: s.id, name: s.name, startsOn: s.starts_on, endsOn: s.ends_on })),
+    opponents,
+    defaults: {
+      // Smart defaults: same pitch and kit as the last match, else team defaults.
+      fieldType: asField(last?.field_type ?? team.data?.default_field_type),
+      kitId: last?.kit_id ?? team.data?.default_kit_id ?? "",
+      roundingStep: asStep(team.data?.rounding_step),
+    },
+  };
+}
+
+export type EditableMatch = Awaited<ReturnType<typeof getMatchForEdit>>;
+
+export async function getMatchForEdit(teamId: string, matchId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("matches")
+    .select("*, match_participants!match_participants_match_id_fkey(*)")
+    .eq("team_id", teamId)
+    .eq("id", matchId)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load match: ${error.message}`);
+  if (!data) return null;
+  return {
+    ...data,
+    playedAtLocal: format(new TZDate(data.played_at, TEAM_TIME_ZONE), "yyyy-MM-dd'T'HH:mm"),
+  };
+}
+
+export async function listRecentMatches(teamId: string, limit = 5) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("matches")
+    .select("id, played_at, type, opponent_name, side_a_name, side_b_name, goals_for, goals_against, status, total_cost, match_participants!match_participants_match_id_fkey(count)")
+    .eq("team_id", teamId)
+    .order("played_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Failed to load matches: ${error.message}`);
+  return data.map(({ match_participants, ...m }) => ({ ...m, participantCount: match_participants?.[0]?.count ?? 0 }));
+}

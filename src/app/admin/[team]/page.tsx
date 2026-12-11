@@ -1,9 +1,13 @@
-import { ExternalLink, Plus } from "lucide-react";
+import { ExternalLink, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/states/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 import { requireTeamAdmin } from "@/lib/auth";
+import { listRecentMatches } from "@/lib/match-sheet-data";
+import { formatVnd } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 export default function AdminTeamPage({ params }: PageProps<"/admin/[team]">) {
   return (
@@ -15,23 +19,68 @@ export default function AdminTeamPage({ params }: PageProps<"/admin/[team]">) {
 
 async function Dashboard({ params }: { params: Promise<{ team: string }> }) {
   const { team } = await params;
-  const [result, t] = await Promise.all([requireTeamAdmin(team), getTranslations("admin")]);
-  if (!result.ok) return null;
+  const auth = await requireTeamAdmin(team);
+  if (!auth.ok) return null;
+  const [matches, t, format] = await Promise.all([
+    listRecentMatches(auth.team.id, 5),
+    getTranslations("admin"),
+    getFormatter(),
+  ]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="font-display text-2xl font-extrabold">{t("hello", { email: result.email })}</h1>
+        <h1 className="font-display text-2xl font-extrabold">{t("hello", { email: auth.email })}</h1>
         <p className="text-ink-soft">
-          {result.team.name} · {result.role === "owner" ? t("roleOwner") : t("roleAdmin")}
+          {auth.team.name} · {auth.role === "owner" ? t("roleOwner") : t("roleAdmin")}
         </p>
       </div>
-      {/* "New match" becomes active in Phase 3. */}
-      <Button size="lg" className="h-16 w-full text-lg" disabled>
-        <Plus aria-hidden="true" />
+
+      <Link
+        href={`/admin/${auth.team.slug}/matches/new`}
+        className={cn(buttonVariants({ size: "lg" }), "h-20 w-full text-xl")}
+      >
+        <Plus className="size-7" aria-hidden="true" />
         {t("newMatch")}
-      </Button>
-      <Link href={`/${result.team.slug}`} className={buttonVariants({ variant: "outline" })}>
+      </Link>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-extrabold">{t("recentMatches")}</h2>
+        {matches.length === 0 ? (
+          <EmptyState message={t("noMatches")} />
+        ) : (
+          <ul className="grid gap-2">
+            {matches.map((m) => (
+              <li key={m.id} className="flex items-center gap-3 rounded-2xl border-2 border-border bg-card p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">
+                    {m.type === "internal"
+                      ? `${m.side_a_name ?? "A"} – ${m.side_b_name ?? "B"}`
+                      : (m.opponent_name ?? "—")}
+                    {m.status === "draft" && <span className="ml-2 label-caps text-bazan">{t("draft")}</span>}
+                  </p>
+                  <p className="text-sm text-ink-soft">
+                    {format.dateTime(new Date(m.played_at), { dateStyle: "medium" })} · {t("people", { count: m.participantCount })} ·{" "}
+                    {formatVnd(m.total_cost)}
+                  </p>
+                </div>
+                <span className="font-numeric text-2xl font-extrabold">
+                  {m.goals_for}–{m.goals_against}
+                </span>
+                <Link
+                  href={`/admin/${auth.team.slug}/matches/${m.id}/edit`}
+                  className={buttonVariants({ variant: "outline", size: "icon" })}
+                  aria-label={t("editMatch")}
+                >
+                  <Pencil />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <Link href={`/${auth.team.slug}`} className={buttonVariants({ variant: "outline" })}>
         <ExternalLink aria-hidden="true" />
         {t("viewSite")}
       </Link>

@@ -97,3 +97,24 @@ export async function getReferenceYear() {
     new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()),
   );
 }
+
+export type PublicMatch = NonNullable<Awaited<ReturnType<typeof getPublicMatch>>>;
+
+/** One final match with its participants (public). */
+export async function getPublicMatch(teamId: string, matchId: string) {
+  "use cache";
+  cacheTag(tags.matches(teamId));
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("matches")
+    .select(
+      "id, played_at, type, opponent_name, side_a_name, side_b_name, venue, field_type, goals_for, goals_against, opponent_own_goals, total_cost, mvp_participant_id, note, match_participants!match_participants_match_id_fkey(id, player_id, guest_name, side, goals, amount_due, is_paid, players(full_name, display_name, jersey_number))",
+    )
+    .eq("team_id", teamId)
+    .eq("id", matchId)
+    .eq("status", "final")
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load match: ${error.message}`);
+  return data;
+}

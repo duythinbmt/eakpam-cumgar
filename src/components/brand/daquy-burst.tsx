@@ -9,9 +9,18 @@ const PETALS = 14;
  * Wild sunflower (dã quỳ) burst. Change `trigger` (e.g. a counter) to play it
  * once. Purely decorative; hidden instantly for prefers-reduced-motion.
  */
-export function DaQuyBurst({ trigger, className }: { trigger: number; className?: string }) {
+export function DaQuyBurst({
+  trigger,
+  playOnMount = false,
+  className,
+}: {
+  trigger: number;
+  /** Also play once when the component first appears. */
+  playOnMount?: boolean;
+  className?: string;
+}) {
   // The burst plays while `trigger` differs from the last finished one.
-  const [finished, setFinished] = useState(trigger);
+  const [finished, setFinished] = useState(playOnMount ? Number.NaN : trigger);
   const playing = trigger !== finished ? trigger : null;
 
   useEffect(() => {

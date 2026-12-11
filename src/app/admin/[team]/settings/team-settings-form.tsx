@@ -8,6 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { updateTeamSettings } from "@/actions/admin/team";
 import { Field, fieldA11y } from "@/components/admin/field";
+import { Segmented } from "@/components/admin/segmented";
 import { useErrorText } from "@/components/admin/use-error-text";
 import { KitShirt } from "@/components/brand/kit-shirt";
 import { TeamCrest } from "@/components/layout/team-crest";
@@ -17,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { BANKS } from "@/lib/banks";
 import { FIELD_TYPES, ROUNDING_STEPS, type TeamSettings, type TeamSettingsInput, teamSettingsSchema } from "@/lib/schemas/team";
-import { cn } from "@/lib/utils";
 
 function ColorField({ id, label, value, onChange, error }: { id: string; label: string; value: string; onChange: (v: string) => void; error?: string }) {
   return (
@@ -33,29 +33,6 @@ function ColorField({ id, label, value, onChange, error }: { id: string; label: 
         <Input {...fieldA11y(id, error)} value={value} onChange={(e) => onChange(e.target.value)} maxLength={7} className="font-numeric uppercase" />
       </div>
     </Field>
-  );
-}
-
-/** Segmented radio group with big touch targets. */
-function Segmented<T extends string>({ name, label, options, value, onChange }: { name: string; label: string; options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <fieldset className="space-y-1.5">
-      <legend className="text-sm font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label
-            key={o.value}
-            className={cn(
-              "inline-flex h-11 cursor-pointer items-center rounded-full border-2 px-4 text-sm font-semibold has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-              value === o.value ? "border-espresso bg-espresso text-cream dark:border-cream dark:bg-cream dark:text-espresso" : "border-input bg-card",
-            )}
-          >
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 
