@@ -9,6 +9,7 @@ import { ElephantMascot } from "@/components/brand/elephant-mascot";
 import { KitShirt, type KitPattern } from "@/components/brand/kit-shirt";
 import { PaidStamp } from "@/components/brand/paid-stamp";
 import { ThoCamBand } from "@/components/brand/tho-cam-band";
+import { ShareButton } from "@/components/share/share-button";
 import { BoardView } from "@/components/tactics/board-view";
 import { buttonVariants } from "@/components/ui/button";
 import { matchResult } from "@/lib/match-result";
@@ -16,6 +17,7 @@ import { getMatchLineup } from "@/lib/lineup-data";
 import { formatVnd } from "@/lib/money";
 import { getPublicMatch } from "@/lib/public-data";
 import { uuid } from "@/lib/schemas/common";
+import { teamKit } from "@/lib/team-kit";
 import { getTeamBySlug } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 import { canUseVietQr, dayMonthInZone, transferNote } from "@/lib/vietqr";
@@ -28,7 +30,10 @@ export async function generateMetadata({ params }: PageProps<"/[team]/matches/[i
   if (!team || !match) return {};
   const away = match.type === "internal" ? (match.side_b_name ?? "B") : (match.opponent_name ?? "?");
   const home = match.type === "internal" ? (match.side_a_name ?? "A") : team.shortName || team.name;
-  return { title: `${home} ${match.goals_for}–${match.goals_against} ${away}` };
+  return {
+    title: `${home} ${match.goals_for}–${match.goals_against} ${away}`,
+    openGraph: { images: [{ url: `/${slug}/matches/${id}/og`, width: 1080, height: 1350 }] },
+  };
 }
 
 /** Match Report. */
@@ -56,7 +61,7 @@ export default async function MatchReportPage({ params }: PageProps<"/[team]/mat
         numberColor: match.kits.number_color,
         pattern: match.kits.pattern as KitPattern,
       }
-    : { primary: team.primaryColor ?? "#B5452A", secondary: team.secondaryColor ?? "#F4ECDF", numberColor: team.secondaryColor ?? "#FFFDF7", pattern: "plain" as KitPattern };
+    : teamKit(team);
 
   const people = match.match_participants
     .map((p) => ({
@@ -77,10 +82,13 @@ export default async function MatchReportPage({ params }: PageProps<"/[team]/mat
 
   return (
     <div className="space-y-6">
-      <Link href={`/${slug}/matches`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2")}>
-        <ArrowLeft aria-hidden="true" />
-        {t("back")}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href={`/${slug}/matches`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2")}>
+          <ArrowLeft aria-hidden="true" />
+          {t("back")}
+        </Link>
+        <ShareButton imagePath={`/${slug}/matches/${id}/og`} fileName={`ket-qua-${dm.day}-${dm.month}`} title={`${home} ${match.goals_for}–${match.goals_against} ${away}`} />
+      </div>
 
       {/* Scoreline */}
       <section className="overflow-hidden rounded-3xl bg-espresso bg-burlap text-cream">

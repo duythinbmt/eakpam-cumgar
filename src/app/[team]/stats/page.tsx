@@ -36,7 +36,7 @@ export default async function StatsPage({ params, searchParams }: PageProps<"/[t
   ]);
   const years = [...new Set(matches.map((m) => yearOf(m.played_at)))].sort((a, b) => b - a);
   const podium = rankBy(rows, "goals").slice(0, 3);
-  const kit = teamKit(team.primaryColor, team.secondaryColor);
+  const kit = teamKit(team);
   const periodQuery = period.kind === "all" ? "" : `?period=${periodParam(period)}`;
   // Podium order on screen: 2nd, 1st, 3rd.
   const order = [podium[1], podium[0], podium[2]];

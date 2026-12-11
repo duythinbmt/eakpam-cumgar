@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { type KitColors, kitColors } from "@/lib/lineup-view";
 import { createPublicClient, publicAssetUrl } from "@/lib/supabase/public";
 
 export type PublicTeam = {
@@ -11,6 +12,8 @@ export type PublicTeam = {
   logoUrl: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
+  /** Colours of the team's default kit (Settings / Kit Room), if any. */
+  defaultKit: KitColors | null;
   /** Team's receiving account for VietQR (public on purpose). */
   bank: { bin: string | null; accountNo: string | null; accountName: string | null };
 };
@@ -24,7 +27,7 @@ export async function getTeamBySlug(slug: string): Promise<PublicTeam | null> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("teams")
-    .select("id, slug, name, short_name, motto, logo_path, primary_color, secondary_color, bank_bin, bank_account_no, bank_account_name")
+    .select("id, slug, name, short_name, motto, logo_path, primary_color, secondary_color, bank_bin, bank_account_no, bank_account_name, kits!teams_default_kit_fk(primary_color, secondary_color, number_color, pattern)")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw new Error(`Failed to load team: ${error.message}`);
@@ -39,6 +42,7 @@ export async function getTeamBySlug(slug: string): Promise<PublicTeam | null> {
     logoUrl: publicAssetUrl(data.logo_path),
     primaryColor: data.primary_color,
     secondaryColor: data.secondary_color,
+    defaultKit: kitColors(data.kits),
     bank: { bin: data.bank_bin, accountNo: data.bank_account_no, accountName: data.bank_account_name },
   };
 }

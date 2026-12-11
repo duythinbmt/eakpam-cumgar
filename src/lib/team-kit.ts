@@ -1,11 +1,12 @@
-import type { OriginCardKit } from "@/components/player/origin-card";
+import type { KitColors } from "@/lib/lineup-view";
 
-/** Until kits exist (Phase 7), draw shirts in the team colours. */
-export function teamKit(primary: string | null, secondary: string | null): OriginCardKit {
+/** Shirt colours for a team: its default kit, else a plain shirt in the team colours. */
+export function teamKit(team: { primaryColor: string | null; secondaryColor: string | null; defaultKit?: KitColors | null } | null): KitColors {
+  if (team?.defaultKit) return team.defaultKit;
   return {
-    primary: primary ?? "#B5452A",
-    secondary: secondary ?? "#F4ECDF",
-    numberColor: secondary ?? "#FFFDF7",
+    primary: team?.primaryColor ?? "#B5452A",
+    secondary: team?.secondaryColor ?? "#F4ECDF",
+    numberColor: team?.secondaryColor ?? "#FFFDF7",
     pattern: "plain",
   };
 }

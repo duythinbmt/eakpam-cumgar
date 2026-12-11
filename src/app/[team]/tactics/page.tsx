@@ -21,7 +21,7 @@ export default async function TacticsPage({ params }: PageProps<"/[team]/tactics
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
   const [lineups, t, format] = await Promise.all([getPublicLineups(team.id), getTranslations("tactics"), getFormatter()]);
-  const kit = teamKit(team.primaryColor, team.secondaryColor);
+  const kit = teamKit(team);
 
   const card = (l: LineupView) => (
     <li key={l.id}>

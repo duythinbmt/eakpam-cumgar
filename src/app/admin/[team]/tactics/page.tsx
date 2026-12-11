@@ -46,7 +46,7 @@ async function Tactics({ params }: { params: Promise<{ team: string }> }) {
         teamSlug={slug}
         lineups={lineups}
         matches={context.matches.map((m) => ({ id: m.id, playedAt: m.playedAt, label: m.label }))}
-        teamKit={teamKit(team?.primaryColor ?? null, team?.secondaryColor ?? null)}
+        teamKit={teamKit(team)}
       />
     </>
   );

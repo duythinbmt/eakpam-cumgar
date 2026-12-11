@@ -6,4 +6,5 @@ export const tags = {
   announcements: (teamId: string) => `announcements:${teamId}`,
   matches: (teamId: string) => `matches:${teamId}`,
   lineups: (teamId: string) => `lineups:${teamId}`,
+  kits: (teamId: string) => `kits:${teamId}`,
 };

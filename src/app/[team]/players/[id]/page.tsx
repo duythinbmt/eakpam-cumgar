@@ -7,6 +7,7 @@ import { VietQrSheet } from "@/components/billing/vietqr-sheet";
 import { CoffeeBean } from "@/components/brand/coffee-bean";
 import { PaidStamp } from "@/components/brand/paid-stamp";
 import { OriginCard } from "@/components/player/origin-card";
+import { ShareButton } from "@/components/share/share-button";
 import { EmptyState } from "@/components/states/empty-state";
 import { FieldTypeBar } from "@/components/stats/field-type-bar";
 import { GoalsByMonthChart } from "@/components/stats/goals-by-month-chart";
@@ -34,7 +35,9 @@ export async function generateMetadata({ params }: PageProps<"/[team]/players/[i
   if (!uuid.safeParse(id).success) return {};
   const team = await getTeamBySlug(slug);
   const player = team ? await getPublicPlayer(team.id, id) : null;
-  return player && team ? { title: `${player.display_name || player.full_name} · ${team.name}` } : {};
+  return player && team
+    ? { title: `${player.display_name || player.full_name} · ${team.name}`, openGraph: { images: [{ url: `/${slug}/players/${id}/og`, width: 1080, height: 1350 }] } }
+    : {};
 }
 
 export default async function PlayerPage({ params, searchParams }: PageProps<"/[team]/players/[id]">) {
@@ -60,7 +63,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
   if (!player) notFound();
 
   const name = player.display_name || player.full_name;
-  const kit = teamKit(team.primaryColor, team.secondaryColor);
+  const kit = teamKit(team);
   const years = [...new Set(matches.map((m) => yearOf(m.played_at)))].sort((a, b) => b - a);
   const filteredLog = log.filter((m) =>
     period.kind === "year" ? yearOf(m.playedAt) === period.year : period.kind === "season" ? m.seasonId === period.seasonId : true,
@@ -106,6 +109,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
               stats: { matches: stats.matches_played, goals: stats.goals, attendancePct: stats.attendance_pct },
             }}
           />
+          <ShareButton imagePath={`/${slug}/players/${id}/og`} fileName={`cau-thu-${player.jersey_number ?? "x"}`} title={`${name} · ${team.name}`} className="w-full" />
           <div className="flex flex-wrap gap-2">
             <span className="label-caps rounded-full bg-muted px-3 py-1.5">{t(`status.${player.status}`)}</span>
             <span className="label-caps rounded-full bg-muted px-3 py-1.5">

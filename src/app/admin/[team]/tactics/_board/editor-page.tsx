@@ -14,7 +14,7 @@ export async function EditorPage({ teamSlug, teamId, initial }: { teamSlug: stri
       players={context.players}
       kits={context.kits}
       matches={context.matches}
-      teamKit={teamKit(team?.primaryColor ?? null, team?.secondaryColor ?? null)}
+      teamKit={teamKit(team)}
     />
   );
 }

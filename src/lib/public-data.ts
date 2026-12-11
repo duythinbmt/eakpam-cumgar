@@ -56,6 +56,39 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
   });
 }
 
+export type PublicKit = {
+  id: string;
+  name: string;
+  kind: "home" | "away" | "training" | "tournament" | "other";
+  seasonLabel: string | null;
+  colors: { primary: string; secondary: string; numberColor: string; pattern: "plain" | "stripes" | "hoops" | "halves" | "sash" };
+  imageUrl: string | null;
+  description: string | null;
+};
+
+export async function getKits(teamId: string): Promise<PublicKit[]> {
+  "use cache";
+  cacheTag(tags.kits(teamId));
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("kits")
+    .select("id, name, kind, season_label, primary_color, secondary_color, number_color, pattern, image_path, description")
+    .eq("team_id", teamId)
+    .order("sort_order")
+    .order("created_at");
+  if (error) throw new Error(`Failed to load kits: ${error.message}`);
+  return data.map((k) => ({
+    id: k.id,
+    name: k.name,
+    kind: k.kind,
+    seasonLabel: k.season_label,
+    colors: { primary: k.primary_color, secondary: k.secondary_color, numberColor: k.number_color, pattern: k.pattern },
+    imageUrl: publicAssetUrl(k.image_path),
+    description: k.description,
+  }));
+}
+
 export async function getPinnedAnnouncements(teamId: string) {
   "use cache";
   cacheTag(tags.announcements(teamId));

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { ShareButton } from "@/components/share/share-button";
 import { BoardView } from "@/components/tactics/board-view";
 import { buttonVariants } from "@/components/ui/button";
 import { getPublicLineup } from "@/lib/lineup-data";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[team]/tactics/[i
   if (!uuid.safeParse(id).success) return {};
   const team = await getTeamBySlug(slug);
   const lineup = team ? await getPublicLineup(team.id, id) : null;
-  return lineup && team ? { title: `${lineup.name} · ${team.name}` } : {};
+  return lineup && team ? { title: `${lineup.name} · ${team.name}`, openGraph: { images: [{ url: `/${slug}/tactics/${id}/og`, width: 1080, height: 1350 }] } } : {};
 }
 
 /** Read-only tactics board. */
@@ -30,10 +31,13 @@ export default async function LineupPage({ params }: PageProps<"/[team]/tactics/
 
   return (
     <div className="space-y-5">
-      <Link href={`/${slug}/tactics`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2")}>
-        <ArrowLeft aria-hidden="true" />
-        {t("back")}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href={`/${slug}/tactics`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2")}>
+          <ArrowLeft aria-hidden="true" />
+          {t("back")}
+        </Link>
+        <ShareButton imagePath={`/${slug}/tactics/${id}/og`} fileName={`doi-hinh-${lineup.formation}`} title={`${lineup.name} · ${team.name}`} />
+      </div>
       <header className="space-y-1">
         <p className="label-caps text-bazan">
           {t("formationLabel", { n: lineup.fieldType, formation: lineup.formation })}
@@ -50,7 +54,7 @@ export default async function LineupPage({ params }: PageProps<"/[team]/tactics/
         )}
       </header>
       {lineup.count === 0 && <p className="text-ink-soft">{t("noPlayersOnBoard")}</p>}
-      <BoardView lineup={lineup} kit={teamKit(team.primaryColor, team.secondaryColor)} className="mx-auto max-w-md md:max-w-none" />
+      <BoardView lineup={lineup} kit={teamKit(team)} className="mx-auto max-w-md md:max-w-none" />
     </div>
   );
 }

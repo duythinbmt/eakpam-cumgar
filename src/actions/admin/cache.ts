@@ -13,6 +13,6 @@ export async function refreshPublicPages(teamSlug: string): Promise<ActionResult
   const auth = await adminContext(teamSlug);
   if (!auth) return fail("forbidden");
   const id = auth.team.id;
-  refresh(teamSlug, [tags.team(teamSlug), tags.players(id), tags.seasons(id), tags.announcements(id), tags.matches(id), tags.lineups(id)], "");
+  refresh(teamSlug, [tags.team(teamSlug), tags.players(id), tags.seasons(id), tags.announcements(id), tags.matches(id), tags.lineups(id), tags.kits(id)], "");
   return ok();
 }

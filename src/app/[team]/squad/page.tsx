@@ -25,7 +25,7 @@ export default async function SquadPage({ params }: PageProps<"/[team]/squad">) 
         <h1 className="font-display text-4xl font-extrabold">{t("title")}</h1>
         <p className="text-ink-soft">{t("description")}</p>
       </header>
-      <SquadGrid players={squad} referenceYear={year} kit={teamKit(team.primaryColor, team.secondaryColor)} teamSlug={team.slug} />
+      <SquadGrid players={squad} referenceYear={year} kit={teamKit(team)} teamSlug={team.slug} />
     </div>
   );
 }

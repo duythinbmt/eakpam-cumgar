@@ -14,3 +14,6 @@ export const SUPABASE_PUBLISHABLE_KEY = required(
 );
 export const DEFAULT_TEAM_SLUG =
   process.env.NEXT_PUBLIC_DEFAULT_TEAM_SLUG ?? "eakpam-cumgar";
+
+/** Public site origin, used for absolute links (share images, metadata). */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://eakpam-cumgar.vercel.app").replace(/\/$/, "");

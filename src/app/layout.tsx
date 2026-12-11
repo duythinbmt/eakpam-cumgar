@@ -6,6 +6,7 @@ import { HtmlLang } from "@/components/layout/html-lang";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Brewing } from "@/components/states/brewing";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/env";
 import "./globals.css";
 
 // All three fonts ship a "vietnamese" subset (verified in next/font types).
@@ -26,6 +27,7 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "FC Ea Kpam", template: "%s · FC Ea Kpam" },
   description: "Đội bóng phong trào Ea Kpam · Cư M'gar",
 };

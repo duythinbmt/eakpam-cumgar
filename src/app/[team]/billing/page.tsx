@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { VietQrSheet } from "@/components/billing/vietqr-sheet";
 import { PaidStamp } from "@/components/brand/paid-stamp";
+import { ShareButton } from "@/components/share/share-button";
 import { EmptyState } from "@/components/states/empty-state";
 import { formatVnd } from "@/lib/money";
 import { type BillingPerson, getBilling } from "@/lib/public-data";
@@ -15,7 +16,7 @@ import { type BankAccount, canUseVietQr, dayMonthInZone, transferNote } from "@/
 export async function generateMetadata({ params }: PageProps<"/[team]/billing">): Promise<Metadata> {
   const { team: slug } = await params;
   const [team, t] = await Promise.all([getTeamBySlug(slug), getTranslations("nav")]);
-  return { title: team ? `${t("dues")} · ${team.name}` : t("dues") };
+  return { title: team ? `${t("dues")} · ${team.name}` : t("dues"), openGraph: { images: [{ url: `/${slug}/billing/og`, width: 1080, height: 1350 }] } };
 }
 
 export default async function BillingPage({ params }: PageProps<"/[team]/billing">) {
@@ -35,6 +36,7 @@ export default async function BillingPage({ params }: PageProps<"/[team]/billing
         <p className="label-caps text-bazan">{team.name}</p>
         <h1 className="font-display text-4xl font-extrabold">{t("title")}</h1>
         <p className="text-ink-soft">{t("description")}</p>
+        <ShareButton imagePath={`/${slug}/billing/og`} fileName="cong-no" title={`${t("title")} · ${team.name}`} className="mt-2" />
       </header>
 
       <dl className="grid grid-cols-3 overflow-hidden rounded-2xl border-2 border-espresso bg-card dark:border-crema/50">

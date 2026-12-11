@@ -21,6 +21,34 @@ export async function listKits(teamId: string) {
   return data;
 }
 
+export type AdminKit = Awaited<ReturnType<typeof listKitsForAdmin>>[number];
+
+export async function listKitsForAdmin(teamId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("kits")
+    .select("id, name, kind, season_label, primary_color, secondary_color, number_color, pattern, image_path, description, sort_order")
+    .eq("team_id", teamId)
+    .order("sort_order")
+    .order("created_at");
+  if (error) throw new Error(`Failed to load kits: ${error.message}`);
+  return data;
+}
+
+export type AdminAnnouncement = Awaited<ReturnType<typeof listAnnouncements>>[number];
+
+export async function listAnnouncements(teamId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("id, title, body, is_pinned, created_at")
+    .eq("team_id", teamId)
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Failed to load announcements: ${error.message}`);
+  return data;
+}
+
 export async function listAdmins(teamId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
