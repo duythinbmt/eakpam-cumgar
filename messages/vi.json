@@ -619,7 +619,8 @@
       "appearances": "Ra sân",
       "attendance": "Chuyên cần",
       "efficiency": "Hiệu suất",
-      "mvp": "MVP"
+      "mvp": "MVP",
+      "winRate": "Tỷ lệ thắng"
     },
     "efficiencyHint": "Bàn/trận, chỉ tính cầu thủ đá từ {min} trận trở lên.",
     "empty": "Chưa có số liệu cho khoảng thời gian này.",
@@ -631,8 +632,11 @@
       "perMatch": "Bàn/trận",
       "attendance": "Chuyên cần",
       "mvp": "MVP",
-      "wdl": "T-H-B"
-    }
+      "wdl": "T-H-B",
+      "winRate": "Thắng %"
+    },
+    "winRateHint": "Số trận thắng ÷ số trận đã ra sân, không tính trận nội bộ. Chỉ xếp hạng người có từ {min} trận trở lên.",
+    "winRateMeta": "{w} thắng · {d} hòa · {l} thua / {n} trận"
   },
   "profile": {
     "back": "Đội hình",

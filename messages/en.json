@@ -619,7 +619,8 @@
       "appearances": "Appearances",
       "attendance": "Attendance",
       "efficiency": "Efficiency",
-      "mvp": "MVP"
+      "mvp": "MVP",
+      "winRate": "Win rate"
     },
     "efficiencyHint": "Goals per match, players with at least {min} matches.",
     "empty": "No stats for this period yet.",
@@ -631,8 +632,11 @@
       "perMatch": "Per match",
       "attendance": "Attendance",
       "mvp": "MVP",
-      "wdl": "W-D-L"
-    }
+      "wdl": "W-D-L",
+      "winRate": "Win %"
+    },
+    "winRateHint": "Wins ÷ matches played, internal matches excluded. Ranked from {min} matches.",
+    "winRateMeta": "{w} W · {d} D · {l} L / {n} matches"
   },
   "profile": {
     "back": "Squad",

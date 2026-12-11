@@ -8,6 +8,8 @@ import {
   type StatsMatch,
   type StatsPlayer,
   tallyBadge,
+  decidedMatches,
+  winRatePct,
 } from "@/lib/stats";
 
 /**
@@ -119,14 +121,26 @@ describe("display helpers", () => {
 
   it("ranks tabs; efficiency needs at least 3 matches", () => {
     const rows = [
-      { name: "A", matchesPlayed: 2, goals: 4, goalsPerMatch: 2, attendancePct: 50, mvpCount: 0 },
-      { name: "B", matchesPlayed: 10, goals: 15, goalsPerMatch: 1.5, attendancePct: 83, mvpCount: 3 },
-      { name: "C", matchesPlayed: 7, goals: 6, goalsPerMatch: 0.86, attendancePct: 100, mvpCount: 1 },
+      { name: "A", matchesPlayed: 2, goals: 4, goalsPerMatch: 2, attendancePct: 50, mvpCount: 0, wins: 2, draws: 0, losses: 0 },
+      { name: "B", matchesPlayed: 10, goals: 15, goalsPerMatch: 1.5, attendancePct: 83, mvpCount: 3, wins: 4, draws: 1, losses: 3 },
+      { name: "C", matchesPlayed: 7, goals: 6, goalsPerMatch: 0.86, attendancePct: 100, mvpCount: 1, wins: 3, draws: 1, losses: 2 },
     ];
     expect(rankBy(rows, "efficiency").map((r) => r.name)).toEqual(["B", "C"]);
     expect(rankBy(rows, "goals").map((r) => r.name)).toEqual(["B", "C", "A"]);
     expect(rankBy(rows, "attendance").map((r) => r.name)).toEqual(["C", "B", "A"]);
     expect(rankBy(rows, "mvp").map((r) => r.name)).toEqual(["B", "C"]);
+    // Win rate: A (2/2) has too few decided matches; C 3/6 = 50% ties B 4/8 = 50%, more matches first.
+    expect(rankBy(rows, "winRate").map((r) => r.name)).toEqual(["B", "C"]);
+  });
+
+  it("win rate ignores internal matches (fixture)", () => {
+    const rows = byId(computeLeaderboard(players, matches));
+    // Ưng: 10 appearances, 2 internal -> 4 wins / 8 = 50%
+    expect(winRatePct(rows[P.ung])).toBe(50);
+    expect(decidedMatches(rows[P.ung])).toBe(8);
+    // Bhin: 5 / 10 = 50%; Hen: 3 / 6 = 50%; Đắk: 1 / 5 = 20%
+    expect(winRatePct(rows[P.dak])).toBe(20);
+    expect(winRatePct({ wins: 0, draws: 0, losses: 0 })).toBe(0);
   });
 
   it("shared places for ties", () => {

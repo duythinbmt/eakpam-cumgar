@@ -101,10 +101,33 @@ export function tallyBadge(goals: number): "poker" | "hatTrick" | null {
   return null;
 }
 
-export type RankTab = "goals" | "appearances" | "attendance" | "efficiency" | "mvp";
+export type RankTab = "goals" | "appearances" | "attendance" | "efficiency" | "winRate" | "mvp";
 export const EFFICIENCY_MIN_MATCHES = 3;
+/** Win rate needs at least this many matches with a result (internal ones excluded). */
+export const WIN_RATE_MIN_MATCHES = 3;
 
-type Rankable = { matchesPlayed: number; goals: number; goalsPerMatch: number; attendancePct: number; mvpCount: number; name: string };
+type Rankable = {
+  matchesPlayed: number;
+  goals: number;
+  goalsPerMatch: number;
+  attendancePct: number;
+  mvpCount: number;
+  name: string;
+  wins: number;
+  draws: number;
+  losses: number;
+};
+
+/** Matches with a result (W/D/L), i.e. appearances minus internal matches. */
+export function decidedMatches(r: { wins: number; draws: number; losses: number }) {
+  return r.wins + r.draws + r.losses;
+}
+
+/** Wins / appearances in non-internal matches, as a whole percentage. */
+export function winRatePct(r: { wins: number; draws: number; losses: number }) {
+  const n = decidedMatches(r);
+  return n ? Math.round((100 * r.wins) / n) : 0;
+}
 
 /** Sort for each leaderboard tab; "efficiency" needs at least 3 matches. */
 export function rankBy<T extends Rankable>(rows: T[], tab: RankTab): T[] {
@@ -113,16 +136,24 @@ export function rankBy<T extends Rankable>(rows: T[], tab: RankTab): T[] {
     appearances: (r) => r.matchesPlayed,
     attendance: (r) => r.attendancePct,
     efficiency: (r) => r.goalsPerMatch,
+    winRate: (r) => winRatePct(r),
     mvp: (r) => r.mvpCount,
   };
   const pool =
     tab === "efficiency"
       ? rows.filter((r) => r.matchesPlayed >= EFFICIENCY_MIN_MATCHES)
-      : tab === "goals" || tab === "mvp"
+      : tab === "winRate"
+        ? rows.filter((r) => decidedMatches(r) >= WIN_RATE_MIN_MATCHES)
+        : tab === "goals" || tab === "mvp"
         ? rows.filter((r) => key[tab](r) > 0)
         : rows.filter((r) => r.matchesPlayed > 0 || tab === "attendance");
   return [...pool].sort(
-    (a, b) => key[tab](b) - key[tab](a) || b.goals - a.goals || b.matchesPlayed - a.matchesPlayed || a.name.localeCompare(b.name),
+    (a, b) =>
+      key[tab](b) - key[tab](a) ||
+      (tab === "winRate" ? decidedMatches(b) - decidedMatches(a) : 0) ||
+      b.goals - a.goals ||
+      b.matchesPlayed - a.matchesPlayed ||
+      a.name.localeCompare(b.name),
   );
 }
 
