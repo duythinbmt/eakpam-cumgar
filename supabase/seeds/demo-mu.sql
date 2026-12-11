@@ -7,6 +7,7 @@
 -- without touching real data: run supabase/seeds/demo-mu-remove.sql.
 -- Run it once in Supabase Dashboard → SQL Editor (it is idempotent:
 -- it skips players/matches that already exist).
+-- Afterwards: Admin dashboard → "Làm mới trang công khai" (public pages are cached).
 -- =====================================================================
 do $$
 declare

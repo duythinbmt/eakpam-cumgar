@@ -67,7 +67,10 @@
     "noMatches": "Chưa có trận nào. Bấm “Nhập trận mới” sau buổi đá.",
     "draft": "Nháp",
     "people": "{count} người",
-    "editMatch": "Sửa trận"
+    "editMatch": "Sửa trận",
+    "refreshPublic": "Làm mới trang công khai",
+    "refreshed": "Đã làm mới. Trang công khai sẽ hiện dữ liệu mới nhất.",
+    "refreshHint": "Dùng khi bạn sửa dữ liệu trực tiếp trên Supabase (SQL Editor, seed)."
   },
   "team": {
     "underConstruction": "Trang đội đang được xây dựng."

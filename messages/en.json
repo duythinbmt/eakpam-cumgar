@@ -67,7 +67,10 @@
     "noMatches": "No matches yet. Tap “New match” after the game.",
     "draft": "Draft",
     "people": "{count} players",
-    "editMatch": "Edit match"
+    "editMatch": "Edit match",
+    "refreshPublic": "Refresh public pages",
+    "refreshed": "Refreshed. Public pages now show the latest data.",
+    "refreshHint": "Use this after editing data directly in Supabase (SQL Editor, seeds)."
   },
   "team": {
     "underConstruction": "The team page is under construction."

@@ -2,6 +2,7 @@ import { ExternalLink, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { RefreshPublicButton } from "@/components/admin/refresh-public-button";
 import { EmptyState } from "@/components/states/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { requireTeamAdmin } from "@/lib/auth";
@@ -80,10 +81,13 @@ async function Dashboard({ params }: { params: Promise<{ team: string }> }) {
         )}
       </section>
 
-      <Link href={`/${auth.team.slug}`} className={buttonVariants({ variant: "outline" })}>
-        <ExternalLink aria-hidden="true" />
-        {t("viewSite")}
-      </Link>
+      <div className="flex flex-wrap items-start gap-3">
+        <Link href={`/${auth.team.slug}`} className={buttonVariants({ variant: "outline" })}>
+          <ExternalLink aria-hidden="true" />
+          {t("viewSite")}
+        </Link>
+        <RefreshPublicButton teamSlug={auth.team.slug} />
+      </div>
     </div>
   );
 }
