@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,8 +20,8 @@ export function TeamCrest({
 }) {
   if (logoUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- remote Supabase Storage asset; sized by CSS
-      <img src={logoUrl} alt="" className={cn("size-12 object-contain", className)} />
+      // Shown at 48–96px; next/image serves a small resized copy instead of the upload.
+      <Image src={logoUrl} alt="" width={96} height={96} sizes="96px" className={cn("size-12 object-contain", className)} />
     );
   }
   const initials = name

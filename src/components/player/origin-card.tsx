@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 import { KitShirt, type KitPattern } from "@/components/brand/kit-shirt";
 import { ThoCamBand } from "@/components/brand/tho-cam-band";
@@ -92,10 +93,12 @@ export function OriginCard({
             )}
           </div>
           {player.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage asset
-            <img
+            <Image
               src={player.avatarUrl}
               alt=""
+              width={80}
+              height={80}
+              sizes="80px"
               className={cn("shrink-0 -rotate-3 rounded-lg border-2 border-espresso object-cover dark:border-crema", compact ? "size-16" : "size-20")}
             />
           ) : (

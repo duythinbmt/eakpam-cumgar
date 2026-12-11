@@ -30,8 +30,11 @@ export async function generateMetadata({ params }: PageProps<"/[team]/matches/[i
   if (!team || !match) return {};
   const away = match.type === "internal" ? (match.side_b_name ?? "B") : (match.opponent_name ?? "?");
   const home = match.type === "internal" ? (match.side_a_name ?? "A") : team.shortName || team.name;
+  const [t, format] = await Promise.all([getTranslations("meta"), getFormatter()]);
+  const score = `${match.goals_for}–${match.goals_against}`;
   return {
-    title: `${home} ${match.goals_for}–${match.goals_against} ${away}`,
+    title: `${home} ${score} ${away}`,
+    description: t("matchDescription", { home, away, score, team: team.name, date: format.dateTime(new Date(match.played_at), { dateStyle: "medium" }) }),
     openGraph: { images: [{ url: `/${slug}/matches/${id}/og`, width: 1080, height: 1350 }] },
   };
 }
@@ -158,7 +161,7 @@ export default async function MatchReportPage({ params }: PageProps<"/[team]/mat
                             {p.isGuest && <span className="label-caps text-ink-soft">{t("guest")}</span>}
                           </span>
                           {p.goals > 0 && (
-                            <span className="flex items-center" aria-label={t("goals", { count: p.goals })}>
+                            <span className="flex items-center" role="img" aria-label={t("goals", { count: p.goals })}>
                               {Array.from({ length: Math.min(p.goals, 6) }, (_, i) => (
                                 <CoffeeBean key={i} className="size-5" />
                               ))}

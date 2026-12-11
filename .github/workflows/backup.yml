@@ -1,0 +1,53 @@
+# Weekly Supabase backup (roles, schema, data) kept as a workflow artifact for 30 days.
+# Needs the repository secret SUPABASE_DB_URL: the *Session pooler* connection string
+# (GitHub runners are IPv4-only; the direct db.<ref>.supabase.co host is IPv6).
+# Restore steps: README.md, "Restore a backup".
+name: Supabase backup
+
+on:
+  schedule:
+    - cron: "0 20 * * 0" # Sunday 20:00 UTC (Monday 03:00 in Vietnam)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Check the secret
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Repository secret SUPABASE_DB_URL is not set."
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump roles, schema and data
+        run: |
+          mkdir -p backup
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --data-only --use-copy
+          ls -la backup
+          # A dump without any data is almost certainly a broken backup.
+          test -s backup/schema.sql && grep -q "COPY " backup/data.sql
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_number }}-${{ github.run_id }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error

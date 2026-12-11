@@ -19,7 +19,7 @@ export function HeatPitch({ positions, className }: { positions: { slot_key: str
           {heat.map((h) => (
             <li key={h.key} className={spotClass("portrait")} style={spotStyle(h.x, h.y)}>
               <span
-                className="flex items-center justify-center rounded-full border-2 border-espresso/60 bg-daquy font-numeric text-[0.65rem] font-bold text-espresso"
+                className="flex items-center justify-center rounded-full border-2 border-espresso/60 bg-daquy font-numeric text-xs font-bold text-espresso"
                 style={{
                   width: `${1.6 + h.share * 1.6}rem`,
                   height: `${1.6 + h.share * 1.6}rem`,

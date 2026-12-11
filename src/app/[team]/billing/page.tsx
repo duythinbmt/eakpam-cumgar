@@ -131,7 +131,7 @@ function PeopleList({
                       <span className="font-medium">{l.label}</span>
                     </Link>
                     <span className="font-numeric font-bold">{formatVnd(l.amount)}</span>
-                    <PaidStamp paid={l.isPaid} label={l.isPaid ? t("paid") : t("unpaid")} className="text-[0.65rem]" />
+                    <PaidStamp paid={l.isPaid} label={l.isPaid ? t("paid") : t("unpaid")} className="text-xs" />
                     {!l.isPaid && l.amount > 0 && bank && (
                       <VietQrSheet bank={bank} amount={l.amount} note={transferNote(p.name, dayMonthInZone(l.playedAt))} title={t("qrTitle", { name: p.name })} />
                     )}

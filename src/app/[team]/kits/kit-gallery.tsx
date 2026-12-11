@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { KitShirt } from "@/components/brand/kit-shirt";
@@ -57,8 +58,14 @@ export function KitGallery({ groups, teamLabel }: { groups: { title: string; kit
                   <KitShirt {...open.colors} number={10} name={teamLabel} className="w-44" />
                 </div>
                 {open.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage asset
-                  <img src={open.imageUrl} alt={t("photoAlt", { name: open.name })} className="w-full rounded-2xl border-2 border-border object-cover" />
+                  <Image
+                    src={open.imageUrl}
+                    alt={t("photoAlt", { name: open.name })}
+                    width={800}
+                    height={800}
+                    sizes="(max-width: 640px) 100vw, 560px"
+                    className="h-auto w-full rounded-2xl border-2 border-border object-cover"
+                  />
                 )}
                 <dl className="flex gap-2">
                   {(["primary", "secondary", "number"] as const).map((c) => {

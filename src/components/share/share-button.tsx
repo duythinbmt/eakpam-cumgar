@@ -2,7 +2,7 @@
 
 import { Share2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -12,8 +12,10 @@ import { cn } from "@/lib/utils";
  * straight into Zalo/Messenger as a picture. Where sharing files is not
  * supported (most desktops), the image is downloaded and the page link copied.
  *
- * The image is fetched ahead of time: iOS Safari only allows
- * navigator.share() right after the tap, not after a slow network request.
+ * The image is fetched when the finger/pointer reaches the button (not on
+ * page load, so visitors who never share do not download it). iOS Safari
+ * only allows navigator.share() right after a tap; if the image arrived too
+ * late, a toast offers a fresh "Share" tap.
  */
 export function ShareButton({
   imagePath,
@@ -51,27 +53,31 @@ export function ShareButton({
     return ready.current.file;
   }
 
-  // Warm up once the page is idle.
-  useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
-    const handle = idle(() => void load().catch(() => undefined));
-    return () => (window.cancelIdleCallback ?? window.clearTimeout)(handle as number);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- load() only depends on src
-  }, [src]);
+  const warm = () => void load().catch(() => undefined);
+
+  async function nativeShare(file: File, url: string): Promise<"done" | "expired" | "unsupported"> {
+    if (!navigator.canShare?.({ files: [file] })) return "unsupported";
+    try {
+      await navigator.share({ files: [file], title, text: `${title}\n${url}` });
+      return "done";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return "done"; // closed the share sheet
+      if (error instanceof DOMException && error.name === "NotAllowedError") return "expired"; // tap too long ago
+      return "unsupported";
+    }
+  }
 
   async function share() {
     setPending(true);
     try {
       const file = await load();
       const url = window.location.href;
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title, text: `${title}\n${url}` });
-          return;
-        } catch (error) {
-          if (error instanceof DOMException && error.name === "AbortError") return; // closed the share sheet
-          // NotAllowedError (e.g. the tap "expired"): fall through to download.
-        }
+      const shared = await nativeShare(file, url);
+      if (shared === "done") return;
+      if (shared === "expired") {
+        // The new tap on the toast button counts as a fresh user gesture.
+        toast(t("ready"), { action: { label: t("button"), onClick: () => void nativeShare(file, url) } });
+        return;
       }
       const href = URL.createObjectURL(file);
       const a = document.createElement("a");
@@ -92,7 +98,7 @@ export function ShareButton({
   }
 
   return (
-    <Button type="button" variant={variant} size={size} onClick={share} disabled={pending} className={cn(className)}>
+    <Button type="button" variant={variant} size={size} onClick={share} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} disabled={pending} className={cn(className)}>
       <Share2 aria-hidden="true" />
       {pending ? t("preparing") : t("button")}
     </Button>

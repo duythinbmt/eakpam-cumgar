@@ -119,7 +119,7 @@ export function SpotFace({
       <span
         className={cn(
           "flex flex-col items-center justify-center rounded-full border-2 border-dashed border-cream/70 bg-espresso/25 font-numeric font-bold text-cream",
-          dense ? "size-9 text-[0.65rem]" : "size-11 text-xs sm:size-12",
+          dense ? "size-9 text-xs" : "size-11 text-xs sm:size-12",
           highlight && "border-solid border-daquy bg-daquy/30",
         )}
       >

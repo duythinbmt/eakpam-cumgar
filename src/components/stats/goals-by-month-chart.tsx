@@ -1,18 +1,42 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { fillMonths } from "@/lib/stats";
 
 type Point = { month: string; goals: number; matches: number };
 
+// recharts is large and the bars are decorative (the table below has the
+// numbers), so it loads only when the chart scrolls near the screen; the
+// fixed-height box avoids layout shift.
+const GoalsBars = dynamic(() => import("./goals-bars").then((m) => m.GoalsBars), { ssr: false });
+
 /**
  * Goals per month: one series, one hue (bazan), thin bars with 4px rounded
  * tops on the baseline, recessive grid, hover tooltip, plus a table view.
+ * The bars are hidden from screen readers; the table carries the data.
  */
 export function GoalsByMonthChart({ data }: { data: Point[] }) {
   const t = useTranslations("profile");
   const format = useFormatter();
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const points = fillMonths(data).map((p) => ({
     ...p,
     label: format.dateTime(new Date(`${p.month}-15T12:00:00+07:00`), { month: "short", year: "2-digit" }),
@@ -21,22 +45,8 @@ export function GoalsByMonthChart({ data }: { data: Point[] }) {
   return (
     <figure className="space-y-2">
       <figcaption className="font-display text-lg font-extrabold">{t("goalsByMonth")}</figcaption>
-      <div className="h-52 w-full" aria-hidden="true">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: -24 }} barCategoryGap="30%">
-            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="0" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border)" }} tick={{ fill: "var(--ink-soft)", fontSize: 11 }} interval="preserveStartEnd" />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "var(--ink-soft)", fontSize: 11 }} width={40} />
-            <Tooltip
-              cursor={{ fill: "var(--muted)" }}
-              contentStyle={{ background: "var(--popover)", border: "2px solid var(--border)", borderRadius: 12, color: "var(--popover-foreground)" }}
-              labelStyle={{ fontWeight: 700 }}
-              formatter={(value, _name, item) => [t("tooltip", { goals: Number(value), matches: (item.payload as Point).matches }), ""]}
-              separator=""
-            />
-            <Bar dataKey="goals" fill="var(--bazan)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
-          </BarChart>
-        </ResponsiveContainer>
+      <div ref={box} className="h-52 w-full" aria-hidden="true">
+        {near && <GoalsBars points={points} tooltip={(goals, matches) => t("tooltip", { goals, matches })} />}
       </div>
       <details className="text-sm">
         <summary className="cursor-pointer font-semibold text-ink-soft">{t("showTable")}</summary>

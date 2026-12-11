@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Be_Vietnam_Pro, Bricolage_Grotesque } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
@@ -10,10 +11,13 @@ import { SITE_URL } from "@/lib/env";
 import "./globals.css";
 
 // All three fonts ship a "vietnamese" subset (verified in next/font types).
+// Only the weights in use are loaded. Body and headline fonts are preloaded;
+// the numeric font is not (it swaps in), so it does not compete with the
+// first paint on slow mobile networks.
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin", "vietnamese"],
-  weight: ["500", "700", "800"],
+  weight: ["700", "800"],
 });
 const beVietnam = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
@@ -24,6 +28,7 @@ const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
   subsets: ["latin", "vietnamese"],
   weight: ["600", "700", "800"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -59,6 +64,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </NextIntlClientProvider>
           </Suspense>
         </ThemeProvider>
+        {/* Vercel Web Analytics (no cookies). Its script only exists on Vercel deployments. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

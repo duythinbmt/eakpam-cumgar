@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { BOTTOM_KEYS, isActive, NAV_ITEMS, navHref } from "@/components/layout/nav-items";
+import { PendingHint } from "@/components/layout/pending-hint";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ export function BottomNav({ team }: { team: string }) {
 
   const itemClass = (active: boolean) =>
     cn(
-      "flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold leading-tight transition-colors",
+      "relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold leading-tight transition-colors",
       active ? "text-bazan" : "text-ink-soft",
     );
 
@@ -40,6 +41,7 @@ export function BottomNav({ team }: { team: string }) {
               <Link href={navHref(team, item.segment)} aria-current={active ? "page" : undefined} className={itemClass(active)}>
                 <Icon className={cn("size-6", active && "stroke-[2.5]")} aria-hidden="true" />
                 <span className="max-w-full truncate px-1">{t(item.key)}</span>
+                <PendingHint />
               </Link>
             </li>
           );
@@ -65,12 +67,13 @@ export function BottomNav({ team }: { team: string }) {
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex h-14 items-center gap-3 rounded-2xl border-2 px-4 text-base font-semibold",
+                          "relative flex h-14 items-center gap-3 rounded-2xl border-2 px-4 text-base font-semibold",
                           active ? "border-bazan text-bazan" : "border-border",
                         )}
                       >
                         <Icon className="size-5" aria-hidden="true" />
                         {t(item.key)}
+                        <PendingHint />
                       </Link>
                     </li>
                   );

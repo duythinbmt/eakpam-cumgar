@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { isActive, NAV_ITEMS, navHref } from "@/components/layout/nav-items";
+import { PendingHint } from "@/components/layout/pending-hint";
 import { cn } from "@/lib/utils";
 
 export function DesktopNav({ team }: { team: string }) {
@@ -26,6 +27,7 @@ export function DesktopNav({ team }: { team: string }) {
                 )}
               >
                 {t(item.key)}
+                <PendingHint className="inset-x-3 bottom-0.5" />
               </Link>
             </li>
           );

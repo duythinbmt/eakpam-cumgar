@@ -900,7 +900,8 @@
     "preparing": "Brewing the image…",
     "downloaded": "Image downloaded and link copied.",
     "downloadedOnly": "Image downloaded.",
-    "failed": "Could not make the image. Try again later."
+    "failed": "Could not make the image. Try again later.",
+    "ready": "Image ready"
   },
   "og": {
     "fullTime": "FULL TIME",
@@ -920,5 +921,9 @@
     "asOf": "As of {date}",
     "scanHint": "Scan the VietQR code on the website to pay",
     "guest": "guest"
+  },
+  "meta": {
+    "matchDescription": "{home} {score} {away} on {date}: scorers, player of the match, line-up. {team}.",
+    "playerDescription": "{name} of {team}: shirt number, matches, goals and attendance."
   }
 }

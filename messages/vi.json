@@ -900,7 +900,8 @@
     "preparing": "Đang pha ảnh…",
     "downloaded": "Đã tải ảnh về máy và chép đường link.",
     "downloadedOnly": "Đã tải ảnh về máy.",
-    "failed": "Không tạo được ảnh. Thử lại sau."
+    "failed": "Không tạo được ảnh. Thử lại sau.",
+    "ready": "Ảnh đã sẵn sàng"
   },
   "og": {
     "fullTime": "KẾT QUẢ",
@@ -920,5 +921,9 @@
     "asOf": "Cập nhật {date}",
     "scanHint": "Quét mã VietQR trên web để chuyển khoản",
     "guest": "khách"
+  },
+  "meta": {
+    "matchDescription": "Kết quả trận {home} {score} {away} ngày {date}: người ghi bàn, cầu thủ xuất sắc, đội hình. {team}.",
+    "playerDescription": "Hồ sơ cầu thủ {name} của {team}: số áo, số trận, bàn thắng, chuyên cần."
   }
 }

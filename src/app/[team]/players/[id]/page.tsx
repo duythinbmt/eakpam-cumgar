@@ -35,8 +35,11 @@ export async function generateMetadata({ params }: PageProps<"/[team]/players/[i
   if (!uuid.safeParse(id).success) return {};
   const team = await getTeamBySlug(slug);
   const player = team ? await getPublicPlayer(team.id, id) : null;
+  if (!player || !team) return {};
+  const t = await getTranslations("meta");
+  const name = player.display_name || player.full_name;
   return player && team
-    ? { title: `${player.display_name || player.full_name} · ${team.name}`, openGraph: { images: [{ url: `/${slug}/players/${id}/og`, width: 1080, height: 1350 }] } }
+    ? { title: `${name} · ${team.name}`, description: t("playerDescription", { name, team: team.name }), openGraph: { images: [{ url: `/${slug}/players/${id}/og`, width: 1080, height: 1350 }] } }
     : {};
 }
 
@@ -215,8 +218,8 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
                         <span
                           className={cn(
                             "w-14 rounded-lg py-0.5 text-center font-numeric text-lg font-bold",
-                            result === "W" && "bg-ray/15 text-ray",
-                            result === "L" && "bg-bazan/15 text-bazan",
+                            result === "W" && "bg-ray text-ray-foreground",
+                            result === "L" && "bg-bazan text-bazan-foreground",
                             (result === "D" || !result) && "bg-muted",
                           )}
                         >
@@ -270,7 +273,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
                         <span className="font-numeric text-ink-soft">{format.dateTime(new Date(l.playedAt), { day: "2-digit", month: "2-digit" })}</span> {l.label}
                       </span>
                       <span className="font-numeric font-bold">{formatVnd(l.amount)}</span>
-                      <PaidStamp paid={l.isPaid} label={l.isPaid ? t("stampPaid") : t("stampUnpaid")} className="text-[0.65rem]" />
+                      <PaidStamp paid={l.isPaid} label={l.isPaid ? t("stampPaid") : t("stampUnpaid")} className="text-xs" />
                     </li>
                   ))}
                 </ul>
