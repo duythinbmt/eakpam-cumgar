@@ -7,7 +7,10 @@ import { ElephantMascot } from "@/components/brand/elephant-mascot";
 import { ThoCamBand } from "@/components/brand/tho-cam-band";
 import { TeamCrest } from "@/components/layout/team-crest";
 import { EmptyState } from "@/components/states/empty-state";
-import { getLastMatch, getPinnedAnnouncements, getSquad } from "@/lib/public-data";
+import { matchResult } from "@/lib/match-result";
+import { formatVnd } from "@/lib/money";
+import { getBilling, getLastMatch, getPinnedAnnouncements, getSquad } from "@/lib/public-data";
+import { cn } from "@/lib/utils";
 import { getTeamBySlug } from "@/lib/teams";
 
 /** Club Hub. */
@@ -16,10 +19,11 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
 
-  const [squad, announcements, lastMatch, t, format] = await Promise.all([
+  const [squad, announcements, lastMatch, billing, t, format] = await Promise.all([
     getSquad(team.id),
     getPinnedAnnouncements(team.id),
     getLastMatch(team.id),
+    getBilling(team.id),
     getTranslations(),
     getFormatter(),
   ]);
@@ -48,14 +52,22 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
           </div>
         </div>
         <ThoCamBand className="text-cream" />
-        <dl className="grid grid-cols-2 divide-x divide-cream/20">
-          <div className="px-6 py-4 sm:px-10">
+        <dl className="grid grid-cols-3 divide-x divide-cream/20">
+          <div className="px-4 py-4 sm:px-10">
             <dt className="label-caps text-crema">{t("hub.squad")}</dt>
             <dd className="font-numeric text-4xl font-extrabold">{activeCount}</dd>
           </div>
-          <div className="px-6 py-4 sm:px-10">
+          <div className="px-4 py-4 sm:px-10">
             <dt className="label-caps text-crema">{t("hub.topGoals")}</dt>
             <dd className="font-numeric text-4xl font-extrabold text-daquy">{topScorers[0]?.stats.goals ?? 0}</dd>
+          </div>
+          <div className="px-4 py-4 sm:px-10">
+            <dt className="label-caps text-crema">{t("hub.outstanding")}</dt>
+            <dd>
+              <Link href={`/${team.slug}/billing`} className="font-numeric text-2xl font-extrabold underline-offset-4 hover:underline sm:text-4xl">
+                {formatVnd(billing.totals.outstanding)}
+              </Link>
+            </dd>
           </div>
         </dl>
       </section>
@@ -87,7 +99,10 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
               {t("hub.lastMatch")}
             </h2>
             {lastMatch ? (
-              <article className="overflow-hidden rounded-2xl border-2 border-espresso bg-card dark:border-crema/50">
+              <Link
+                href={`/${team.slug}/matches/${lastMatch.id}`}
+                className="block overflow-hidden rounded-2xl border-2 border-espresso bg-card transition-transform hover:-translate-y-0.5 dark:border-crema/50"
+              >
                 <div className="flex items-center justify-between gap-4 p-5">
                   <div className="min-w-0">
                     <p className="label-caps text-ink-soft">
@@ -99,13 +114,20 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
                         : `${team.shortName || team.name} – ${lastMatch.opponent_name ?? "?"}`}
                     </p>
                   </div>
-                  <p className="shrink-0 font-numeric text-5xl font-extrabold">
+                  <p
+                    className={cn(
+                      "shrink-0 rounded-2xl px-3 font-numeric text-5xl font-extrabold",
+                      matchResult(lastMatch.type, lastMatch.goals_for, lastMatch.goals_against) === "W" && "text-ray",
+                      matchResult(lastMatch.type, lastMatch.goals_for, lastMatch.goals_against) === "L" && "text-bazan",
+                    )}
+                  >
                     {lastMatch.goals_for}
                     <span className="text-ink-soft">–</span>
                     {lastMatch.goals_against}
                   </p>
                 </div>
-              </article>
+                <p className="border-t-2 border-dashed border-border px-5 py-2 text-sm font-semibold text-bazan">{t("hub.viewReport")}</p>
+              </Link>
             ) : (
               <EmptyState message={t("states.emptyMatches")} />
             )}

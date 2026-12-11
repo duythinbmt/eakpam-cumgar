@@ -183,14 +183,16 @@
     "uploadFailed": "Upload failed.",
     "noParticipants": "No one has been marked present.",
     "guestNameRequired": "Guests need a name.",
-    "breakdownMismatch": "The cost items don't add up to the total."
+    "breakdownMismatch": "The cost items don't add up to the total.",
+    "partialPayment": "Only some items were updated. Reload the page and try again."
   },
   "adminNav": {
     "label": "Admin sections",
     "dashboard": "Overview",
     "players": "Players",
     "seasons": "Seasons",
-    "settings": "Settings"
+    "settings": "Settings",
+    "billing": "Dues"
   },
   "settings": {
     "title": "Team settings",
@@ -346,7 +348,9 @@
     "lastMatch": "Latest match",
     "topScorers": "Top scorers",
     "noScorers": "Nobody has scored yet. The first coffee bean is waiting.",
-    "viewSquad": "View squad ({count} players)"
+    "viewSquad": "View squad ({count} players)",
+    "outstanding": "Outstanding",
+    "viewReport": "View match report →"
   },
   "squad": {
     "title": "Squad",
@@ -473,6 +477,124 @@
     "mvp": "Player of the match: {name}",
     "split": "Split · {people} players · {total}",
     "paid": "Paid",
-    "unpaid": "Unpaid"
+    "unpaid": "Unpaid",
+    "back": "All matches",
+    "sideA": "Side A",
+    "sideB": "Side B",
+    "result": {
+      "W": "Win",
+      "D": "Draw",
+      "L": "Loss"
+    },
+    "peopleCount": "{count} players",
+    "players": "Players",
+    "mvpBadge": "Player of the match",
+    "goals": "{count} goals",
+    "billing": "Split",
+    "billingSummary": "{total} · paid {paid}/{people}",
+    "qrTitle": "Pay: {name}",
+    "noBank": "The team hasn't set up a payment account yet, so there is no QR code.",
+    "lineup": "Lineup",
+    "noLineup": "No lineup saved for this match.",
+    "kit": "Kit: {name}"
+  },
+  "qr": {
+    "scan": "QR",
+    "hint": "Open your bank app and scan. Amount and note are filled in.",
+    "qrAlt": "VietQR code to pay {amount}",
+    "amount": "Amount",
+    "bank": "Bank",
+    "account": "Account",
+    "note": "Note",
+    "copyAccount": "Copy account number",
+    "copyNote": "Copy note",
+    "accountCopied": "Account number copied.",
+    "noteCopied": "Note copied.",
+    "copyFailed": "Couldn't copy, please copy it by hand."
+  },
+  "matches": {
+    "title": "Matches",
+    "record": "{total} matches · {w} W · {d} D · {l} L",
+    "empty": "No matches yet. The elephant is waiting to kick off.",
+    "noResults": "No matches match the filters.",
+    "filterPeriod": "Period",
+    "allTime": "All time",
+    "seasons": "Seasons",
+    "years": "Years",
+    "filterType": "Match type",
+    "allTypes": "All match types",
+    "filterResult": "Result",
+    "allResults": "All results",
+    "types": {
+      "friendly": "Friendly",
+      "internal": "Internal",
+      "tournament": "Tournament"
+    },
+    "result": {
+      "W": "Win",
+      "D": "Draw",
+      "L": "Loss"
+    },
+    "resultShort": {
+      "W": "W",
+      "D": "D",
+      "L": "L"
+    },
+    "internalShort": "IN",
+    "fieldN": "{n}-a-side",
+    "people": "{count} players",
+    "sideA": "Side A",
+    "sideB": "Side B",
+    "pagination": "Pagination",
+    "newer": "Newer",
+    "older": "Older",
+    "pageOf": "{page}/{pages}"
+  },
+  "billing": {
+    "title": "Dues",
+    "description": "What everyone owes and has paid. Tap a name to see each match.",
+    "totalDue": "Total due",
+    "totalPaid": "Paid",
+    "totalOutstanding": "Outstanding",
+    "debtors": "{count} people still owe.",
+    "empty": "Nothing to pay yet. The elephant is asleep.",
+    "guests": "Guests",
+    "rowSummary": "{matches} matches · due {due} · paid {paid}",
+    "owes": "Owes",
+    "settled": "All paid",
+    "payAll": "Pay all {amount}",
+    "payAllTitle": "Pay all: {name}",
+    "qrTitle": "Pay: {name}",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "noBank": "The team hasn't set up a payment account yet, so there is no QR code."
+  },
+  "adminBilling": {
+    "title": "Dues",
+    "description": "Mark people as paid one by one or in bulk. Every change is logged.",
+    "outstanding": "Total outstanding",
+    "filter": "Filter",
+    "filterUnpaid": "Unpaid",
+    "filterPaid": "Paid",
+    "filterAll": "All",
+    "search": "Search by name or match",
+    "allSettled": "Everyone has paid!",
+    "empty": "Nothing here.",
+    "selectAll": "Select all ({count})",
+    "selectRow": "Select {name} – {match}",
+    "guest": "guest",
+    "pay": "Paid",
+    "undo": "Undo",
+    "payFor": "Mark {name} as paid",
+    "undoFor": "Undo payment of {name}",
+    "selected": "{count} selected · {total}",
+    "noteCash": "Cash",
+    "noteTransfer": "Transfer",
+    "note": "Note",
+    "notePlaceholder": "Note (optional)",
+    "bulkPaid": "Mark paid",
+    "bulkUnpaid": "Mark unpaid",
+    "markedPaid": "Marked {count} as paid.",
+    "markedUnpaid": "Moved {count} back to unpaid."
   }
 }

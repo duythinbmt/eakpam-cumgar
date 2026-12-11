@@ -11,6 +11,8 @@ export type PublicTeam = {
   logoUrl: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
+  /** Team's receiving account for VietQR (public on purpose). */
+  bank: { bin: string | null; accountNo: string | null; accountName: string | null };
 };
 
 /** Public team profile, cached. Invalidate with updateTag(`team:${slug}`). */
@@ -22,7 +24,7 @@ export async function getTeamBySlug(slug: string): Promise<PublicTeam | null> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("teams")
-    .select("id, slug, name, short_name, motto, logo_path, primary_color, secondary_color")
+    .select("id, slug, name, short_name, motto, logo_path, primary_color, secondary_color, bank_bin, bank_account_no, bank_account_name")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw new Error(`Failed to load team: ${error.message}`);
@@ -37,5 +39,6 @@ export async function getTeamBySlug(slug: string): Promise<PublicTeam | null> {
     logoUrl: publicAssetUrl(data.logo_path),
     primaryColor: data.primary_color,
     secondaryColor: data.secondary_color,
+    bank: { bin: data.bank_bin, accountNo: data.bank_account_no, accountName: data.bank_account_name },
   };
 }

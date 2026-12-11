@@ -183,14 +183,16 @@
     "uploadFailed": "Tải ảnh lên không thành công.",
     "noParticipants": "Chưa điểm danh ai.",
     "guestNameRequired": "Khách mời cần có tên.",
-    "breakdownMismatch": "Tổng các khoản không khớp tổng tiền."
+    "breakdownMismatch": "Tổng các khoản không khớp tổng tiền.",
+    "partialPayment": "Chỉ cập nhật được một phần. Tải lại trang rồi thử tiếp."
   },
   "adminNav": {
     "label": "Mục quản trị",
     "dashboard": "Tổng quan",
     "players": "Cầu thủ",
     "seasons": "Mùa giải",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "billing": "Công nợ"
   },
   "settings": {
     "title": "Cài đặt đội",
@@ -346,7 +348,9 @@
     "lastMatch": "Trận gần nhất",
     "topScorers": "Top ghi bàn",
     "noScorers": "Chưa ai ghi bàn. Hạt cà phê đầu tiên đang chờ.",
-    "viewSquad": "Xem đội hình ({count} người)"
+    "viewSquad": "Xem đội hình ({count} người)",
+    "outstanding": "Còn nợ",
+    "viewReport": "Xem báo cáo trận →"
   },
   "squad": {
     "title": "Đội hình",
@@ -473,6 +477,124 @@
     "mvp": "Xuất sắc: {name}",
     "split": "Chia tiền · {people} người · {total}",
     "paid": "Đã đóng",
-    "unpaid": "Chưa đóng"
+    "unpaid": "Chưa đóng",
+    "back": "Tất cả trận",
+    "sideA": "Phe A",
+    "sideB": "Phe B",
+    "result": {
+      "W": "Thắng",
+      "D": "Hòa",
+      "L": "Thua"
+    },
+    "peopleCount": "{count} người",
+    "players": "Ra sân",
+    "mvpBadge": "Cầu thủ xuất sắc",
+    "goals": "{count} bàn",
+    "billing": "Chia tiền",
+    "billingSummary": "{total} · đã đóng {paid}/{people}",
+    "qrTitle": "Chuyển tiền: {name}",
+    "noBank": "Đội chưa cài tài khoản nhận tiền nên chưa có mã QR.",
+    "lineup": "Sơ đồ",
+    "noLineup": "Chưa có sơ đồ chiến thuật cho trận này.",
+    "kit": "Áo đấu: {name}"
+  },
+  "qr": {
+    "scan": "QR",
+    "hint": "Mở app ngân hàng, quét mã. Số tiền và nội dung đã điền sẵn.",
+    "qrAlt": "Mã VietQR chuyển {amount}",
+    "amount": "Số tiền",
+    "bank": "Ngân hàng",
+    "account": "Tài khoản",
+    "note": "Nội dung",
+    "copyAccount": "Sao chép số tài khoản",
+    "copyNote": "Sao chép nội dung",
+    "accountCopied": "Đã sao chép số tài khoản.",
+    "noteCopied": "Đã sao chép nội dung.",
+    "copyFailed": "Không sao chép được, hãy chép tay."
+  },
+  "matches": {
+    "title": "Trận đấu",
+    "record": "{total} trận · {w} thắng · {d} hòa · {l} thua",
+    "empty": "Chưa có trận nào. Voi đang chờ ra sân.",
+    "noResults": "Không có trận phù hợp bộ lọc.",
+    "filterPeriod": "Thời gian",
+    "allTime": "Toàn thời gian",
+    "seasons": "Mùa giải",
+    "years": "Năm",
+    "filterType": "Loại trận",
+    "allTypes": "Mọi loại trận",
+    "filterResult": "Kết quả",
+    "allResults": "Mọi kết quả",
+    "types": {
+      "friendly": "Giao hữu",
+      "internal": "Nội bộ",
+      "tournament": "Giải"
+    },
+    "result": {
+      "W": "Thắng",
+      "D": "Hòa",
+      "L": "Thua"
+    },
+    "resultShort": {
+      "W": "T",
+      "D": "H",
+      "L": "B"
+    },
+    "internalShort": "NB",
+    "fieldN": "Sân {n}",
+    "people": "{count} người",
+    "sideA": "Phe A",
+    "sideB": "Phe B",
+    "pagination": "Phân trang",
+    "newer": "Mới hơn",
+    "older": "Cũ hơn",
+    "pageOf": "{page}/{pages}"
+  },
+  "billing": {
+    "title": "Công nợ",
+    "description": "Mỗi người phải chung bao nhiêu, đã đóng bao nhiêu. Chạm vào tên để xem từng trận.",
+    "totalDue": "Phải chung",
+    "totalPaid": "Đã đóng",
+    "totalOutstanding": "Còn nợ",
+    "debtors": "{count} người còn nợ.",
+    "empty": "Chưa có khoản nào. Voi đang ngủ.",
+    "guests": "Khách mời",
+    "rowSummary": "{matches} trận · phải chung {due} · đã đóng {paid}",
+    "owes": "Còn nợ",
+    "settled": "Hết nợ",
+    "payAll": "Trả hết {amount}",
+    "payAllTitle": "Trả hết: {name}",
+    "qrTitle": "Chuyển tiền: {name}",
+    "paid": "Đã đóng",
+    "unpaid": "Chưa đóng",
+    "noBank": "Đội chưa cài tài khoản nhận tiền nên chưa có mã QR."
+  },
+  "adminBilling": {
+    "title": "Công nợ",
+    "description": "Đánh dấu đã đóng từng người hoặc hàng loạt. Mỗi thay đổi đều được ghi lịch sử.",
+    "outstanding": "Tổng còn nợ",
+    "filter": "Lọc",
+    "filterUnpaid": "Chưa đóng",
+    "filterPaid": "Đã đóng",
+    "filterAll": "Tất cả",
+    "search": "Tìm theo tên hoặc trận",
+    "allSettled": "Mọi người đã đóng đủ!",
+    "empty": "Không có khoản nào.",
+    "selectAll": "Chọn tất cả ({count})",
+    "selectRow": "Chọn {name} – {match}",
+    "guest": "khách",
+    "pay": "Đã đóng",
+    "undo": "Hoàn tác",
+    "payFor": "Đánh dấu {name} đã đóng",
+    "undoFor": "Hoàn tác khoản của {name}",
+    "selected": "Đã chọn {count} · {total}",
+    "noteCash": "Tiền mặt",
+    "noteTransfer": "CK",
+    "note": "Ghi chú",
+    "notePlaceholder": "Ghi chú (tùy chọn)",
+    "bulkPaid": "Đã đóng",
+    "bulkUnpaid": "Chưa đóng",
+    "markedPaid": "Đã đánh dấu {count} khoản đã đóng.",
+    "markedUnpaid": "Đã chuyển {count} khoản về chưa đóng."
   }
 }

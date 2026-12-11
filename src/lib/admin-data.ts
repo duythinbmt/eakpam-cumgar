@@ -62,3 +62,37 @@ export async function listPlayersForAdmin(teamId: string) {
     matchCount: match_participants?.[0]?.count ?? 0,
   }));
 }
+
+export type AdminBillingRow = Awaited<ReturnType<typeof listBillingRows>>[number];
+
+/** Every participant of a final match, newest first (admin view of dues). */
+export async function listBillingRows(teamId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("match_participants")
+    .select(
+      "id, player_id, guest_name, amount_due, is_paid, paid_at, payment_note, jersey_number, players(full_name, display_name), matches!match_participants_match_id_fkey!inner(id, played_at, type, opponent_name, side_a_name, side_b_name, status)",
+    )
+    .eq("team_id", teamId)
+    .eq("matches.status", "final"); // sorted by match date below
+  if (error) throw new Error(`Failed to load dues: ${error.message}`);
+  return data
+    .filter((r) => r.matches)
+    .map((r) => ({
+      id: r.id,
+      name: r.players ? r.players.display_name || r.players.full_name : (r.guest_name ?? "?"),
+      isGuest: !r.player_id,
+      number: r.jersey_number,
+      amount: r.amount_due,
+      isPaid: r.is_paid,
+      paidAt: r.paid_at,
+      note: r.payment_note,
+      matchId: r.matches.id,
+      playedAt: r.matches.played_at,
+      matchLabel:
+        r.matches.type === "internal"
+          ? `${r.matches.side_a_name ?? "A"} – ${r.matches.side_b_name ?? "B"}`
+          : (r.matches.opponent_name ?? "—"),
+    }))
+    .sort((a, b) => b.playedAt.localeCompare(a.playedAt) || a.name.localeCompare(b.name));
+}
