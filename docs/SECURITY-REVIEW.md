@@ -6,8 +6,8 @@ migrations in `supabase/migrations/`, `src/actions/**`, `src/app/**/route.ts(x)`
 `src/lib/auth.ts`, `src/proxy.ts`, plus read-only requests against the live
 project with the public (anon) key.
 
-**Result: no blocking issue.** One low-severity finding (F1, storage listing)
-has a proposed fix that needs your approval before `supabase db push`.
+**Result: no blocking issue.** The only finding (F1, low: anonymous storage
+listing) is fixed by migration `20261211133425_storage_no_anon_listing.sql`.
 
 ## 1. Row Level Security: every table
 
@@ -87,19 +87,17 @@ Bucket `team-assets` (public URLs), paths `{team_id}/logo|kits|players/...`.
   `is_team_admin(private.storage_team_id(name))`, where the first folder must
   be a UUID (otherwise denied). An admin of team A cannot write into team B's folder.
 - Only `image/webp|png|jpeg`, max 5 MB per file (bucket settings).
-- **F1 (low): anonymous listing.** The select policy `team_assets_read` allows
-  `anon`, so `POST /storage/v1/object/list/team-assets` returns file names
-  (verified live). The files are public images anyway and the names are random
-  UUIDs, but listing is not needed: public URLs bypass RLS. Proposed fix (needs
-  a migration; **not applied**, waiting for your approval):
-
-  ```sql
-  drop policy team_assets_read on storage.objects;
-  -- Admins still need select to replace/remove files; visitors use public URLs.
-  create policy team_assets_read on storage.objects for select to authenticated
-    using (bucket_id = 'team-assets' and private.storage_team_id(name) is not null
-           and public.is_team_admin(private.storage_team_id(name)));
-  ```
+- select: admins of that team only (needed to remove or replace files).
+  Visitors load images through public URLs, which do not go through RLS.
+- **F1 (low): anonymous listing. Fixed.** The select policy used to allow
+  `anon`, so `POST /storage/v1/object/list/team-assets` returned every file
+  name. Migration `20261211133425_storage_no_anon_listing.sql` limits select to
+  the team's admins.
+  - Verified after the push: the anon listing returns `[]`, and the public logo
+    URL still returns 200.
+  - The public site and the share images still render.
+  - To check by hand after the next admin upload: replacing a logo should
+    still delete the old file.
 
 ## 5. Routes, auth and headers
 
