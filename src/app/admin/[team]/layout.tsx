@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -55,7 +56,8 @@ async function AdminGuard({
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-5">{children}</main>
+      <AdminNav team={result.team.slug} />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-5 pb-24">{children}</main>
     </div>
   );
 }

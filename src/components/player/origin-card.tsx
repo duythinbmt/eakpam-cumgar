@@ -12,6 +12,7 @@ export type OriginCardPlayer = {
   foot?: "right" | "left" | "both" | null;
   origin?: string;
   stats?: { matches: number; goals: number; attendancePct: number };
+  avatarUrl?: string | null;
 };
 
 export type OriginCardKit = {
@@ -30,11 +31,14 @@ export function OriginCard({
   player,
   kit,
   referenceYear,
+  compact = false,
   className,
 }: {
   player: OriginCardPlayer;
   kit?: OriginCardKit;
   referenceYear: number;
+  /** Squad grid: smaller type, no full-name line, fewer label rows. */
+  compact?: boolean;
   className?: string;
 }) {
   const t = useTranslations("origin");
@@ -48,7 +52,7 @@ export function OriginCard({
   const rows: [string, string][] = [
     [t("origin"), player.origin ?? "Ea Kpam · Cư M'gar"],
   ];
-  if (player.birthYear) {
+  if (player.birthYear && !compact) {
     rows.push([t("vintage"), `${player.birthYear} (${t("age", { age: referenceYear - player.birthYear })})`]);
   }
   if (player.position || player.foot) {
@@ -65,28 +69,42 @@ export function OriginCard({
         className,
       )}
     >
-      <ThoCamBand height={12} />
-      <div className="space-y-3 p-4">
+      <ThoCamBand height={compact ? 8 : 12} />
+      <div className={cn("space-y-3", compact ? "p-3" : "p-4")}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-baseline gap-2">
               <span className="label-caps text-ink-soft">{t("lot")}</span>
-              <span className="font-numeric text-4xl font-extrabold leading-none text-bazan">
+              <span className={cn("font-numeric font-extrabold leading-none text-bazan", compact ? "text-3xl" : "text-4xl")}>
                 #{player.number ?? "–"}
               </span>
             </p>
-            <h3 className="mt-2 break-words font-display text-2xl font-extrabold uppercase leading-tight">
+            <h3
+              className={cn(
+                "mt-2 break-words font-display font-extrabold uppercase leading-tight",
+                compact ? "text-xl" : "text-2xl",
+              )}
+            >
               {name}
             </h3>
-            {player.displayName && player.displayName !== player.fullName && (
+            {!compact && player.displayName && player.displayName !== player.fullName && (
               <p className="text-sm text-ink-soft">{player.fullName}</p>
             )}
           </div>
-          <KitShirt
-            {...kit}
-            number={player.number}
-            className="w-20 shrink-0 -rotate-3 drop-shadow-sm"
-          />
+          {player.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage asset
+            <img
+              src={player.avatarUrl}
+              alt=""
+              className={cn("shrink-0 -rotate-3 rounded-lg border-2 border-espresso object-cover dark:border-crema", compact ? "size-16" : "size-20")}
+            />
+          ) : (
+            <KitShirt
+              {...kit}
+              number={player.number}
+              className={cn("shrink-0 -rotate-3 drop-shadow-sm", compact ? "w-16" : "w-20")}
+            />
+          )}
         </div>
 
         <dl className="divide-y divide-dashed divide-border text-sm">
@@ -106,10 +124,10 @@ export function OriginCard({
               <span className="h-px flex-1 bg-current opacity-40" />
             </div>
             <p className="sr-only">{t("flavor")}</p>
-            <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-numeric text-lg font-semibold">
+            <ul className={cn("mt-2 flex flex-wrap gap-x-3 gap-y-1 font-numeric font-semibold", compact ? "text-base" : "text-lg")}>
               <li>{t("matches", { count: stats.matches })}</li>
               <li className="text-bazan">{t("goals", { count: stats.goals })}</li>
-              <li>{t("perMatch", { value: format.number(perMatch, { maximumFractionDigits: 2 }) })}</li>
+              {!compact && <li>{t("perMatch", { value: format.number(perMatch, { maximumFractionDigits: 2 }) })}</li>}
               <li>{t("attendance", { value: stats.attendancePct })}</li>
             </ul>
           </div>
