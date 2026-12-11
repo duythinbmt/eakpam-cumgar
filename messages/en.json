@@ -1,0 +1,148 @@
+{
+  "common": {
+    "close": "Close"
+  },
+  "brand": {
+    "footer": "Roasted in Ea Kpam · Cư M'gar",
+    "loading": "Brewing the phin…",
+    "tagline": "Grassroots football · Đắk Lắk"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "matches": "Matches",
+    "squad": "Squad",
+    "stats": "Stats",
+    "dues": "Dues",
+    "tactics": "Tactics",
+    "kits": "Kits",
+    "more": "More",
+    "moreTitle": "More",
+    "admin": "Admin"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "espresso": "Espresso",
+    "toLight": "Switch to light theme",
+    "toEspresso": "Switch to Espresso theme"
+  },
+  "language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "states": {
+    "emptyMatches": "No matches yet. The elephant is waiting to kick off.",
+    "emptyPlayers": "No players in the squad yet.",
+    "noData": "No data yet. The elephant is asleep.",
+    "notFoundTitle": "The elephant wandered off.",
+    "notFoundBody": "This page isn't on the farm.",
+    "backHome": "Back to home",
+    "saved": "Saved! The elephant is celebrating."
+  },
+  "auth": {
+    "loginTitle": "Team admin",
+    "loginSubtitle": "Only team admins can sign in.",
+    "signInGoogle": "Sign in with Google",
+    "redirecting": "Redirecting to Google…",
+    "signInFailed": "Sign-in failed. Please try again.",
+    "signOut": "Sign out",
+    "checkingAccess": "Checking access…",
+    "noAccessTitle": "You are not an admin of this team",
+    "noAccessBody": "Signed in as {email}. Ask the team Owner to add this email to the admin list."
+  },
+  "admin": {
+    "title": "Admin",
+    "hello": "Hello Admin {email}",
+    "roleOwner": "Owner",
+    "roleAdmin": "Admin",
+    "newMatch": "New match",
+    "viewSite": "View team site"
+  },
+  "team": {
+    "underConstruction": "The team page is under construction."
+  },
+  "payment": {
+    "paid": "Paid",
+    "unpaid": "Unpaid"
+  },
+  "stepper": {
+    "label": "Match sheet progress",
+    "progress": "Step {current} / {total}",
+    "info": "Details",
+    "attendance": "Attendance",
+    "goals": "Goals",
+    "money": "Split",
+    "save": "Lock"
+  },
+  "bean": {
+    "goals": "{count, plural, =0 {No goals} one {# goal} other {# goals}}",
+    "add": "Add a goal for {name}",
+    "remove": "Remove a goal from {name}"
+  },
+  "origin": {
+    "lot": "Lot",
+    "origin": "Origin",
+    "vintage": "Vintage",
+    "age": "age {age}",
+    "position": "Position",
+    "flavor": "Tasting notes",
+    "matches": "{count} matches",
+    "goals": "{count} goals",
+    "perMatch": "{value} goals/match",
+    "attendance": "{value}% attendance"
+  },
+  "positions": {
+    "GK": "Goalkeeper",
+    "DF": "Defender",
+    "MF": "Midfielder",
+    "FW": "Forward"
+  },
+  "foot": {
+    "right": "Right foot",
+    "left": "Left foot",
+    "both": "Both feet"
+  },
+  "kit": {
+    "plain": "Plain",
+    "stripes": "Stripes",
+    "hoops": "Hoops",
+    "halves": "Halves",
+    "sash": "Sash",
+    "shirtOf": "Shirt number {number} of {name}"
+  },
+  "mascot": {
+    "waiting": "Baby elephant waiting",
+    "lost": "Baby elephant lost",
+    "celebrating": "Baby elephant celebrating",
+    "sleeping": "Baby elephant sleeping"
+  },
+  "styleguide": {
+    "title": "BAZAN design system",
+    "intro": "Hidden page to review every UI component in both themes and both languages.",
+    "colors": "Colours",
+    "typography": "Typography",
+    "typeSample": "Đắk Lắk, Buôn Đôn, Nguyễn Ưng",
+    "brand": "Signature components",
+    "ui": "Base components",
+    "states": "States",
+    "lightTheme": "Light theme",
+    "espressoTheme": "Espresso theme",
+    "inputPlaceholder": "Opponent name",
+    "switchLabel": "Paid",
+    "dialogTrigger": "Open dialog",
+    "dialogTitle": "Lock this match?",
+    "dialogBody": "Once locked, the score and split are shown publicly.",
+    "sheetTrigger": "Open side sheet",
+    "sheetTitle": "Filters",
+    "toastTrigger": "Show toast",
+    "tabOverview": "Overview",
+    "tabStats": "Stats",
+    "cardTitle": "Latest match",
+    "cardBody": "FC Ea Kpam 3 – 1 FC Buôn Đôn",
+    "burst": "Burst wild sunflowers",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  }
+}

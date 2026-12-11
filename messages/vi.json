@@ -1,0 +1,148 @@
+{
+  "common": {
+    "close": "Đóng"
+  },
+  "brand": {
+    "footer": "Rang xay tại Ea Kpam · Cư M'gar",
+    "loading": "Đang pha phin…",
+    "tagline": "Đội bóng phong trào · Đắk Lắk"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Trang chủ",
+    "matches": "Trận đấu",
+    "squad": "Đội hình",
+    "stats": "Thống kê",
+    "dues": "Công nợ",
+    "tactics": "Chiến thuật",
+    "kits": "Áo đấu",
+    "more": "Thêm",
+    "moreTitle": "Mục khác",
+    "admin": "Quản trị"
+  },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "espresso": "Espresso",
+    "toLight": "Chuyển sang giao diện sáng",
+    "toEspresso": "Chuyển sang giao diện Espresso"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "states": {
+    "emptyMatches": "Chưa có trận nào. Voi đang chờ ra sân.",
+    "emptyPlayers": "Chưa có cầu thủ nào trong đội.",
+    "noData": "Chưa có dữ liệu. Voi đang ngủ.",
+    "notFoundTitle": "Voi đi lạc rồi.",
+    "notFoundBody": "Trang này không có trên rẫy.",
+    "backHome": "Về trang chủ",
+    "saved": "Đã lưu! Voi ăn mừng."
+  },
+  "auth": {
+    "loginTitle": "Quản trị đội bóng",
+    "loginSubtitle": "Chỉ Admin của đội mới đăng nhập được.",
+    "signInGoogle": "Đăng nhập bằng Google",
+    "redirecting": "Đang chuyển tới Google…",
+    "signInFailed": "Đăng nhập không thành công. Vui lòng thử lại.",
+    "signOut": "Đăng xuất",
+    "checkingAccess": "Đang kiểm tra quyền…",
+    "noAccessTitle": "Bạn chưa có quyền quản trị đội này",
+    "noAccessBody": "Đang đăng nhập bằng {email}. Nhờ Owner của đội thêm email này vào danh sách Admin."
+  },
+  "admin": {
+    "title": "Quản trị",
+    "hello": "Xin chào Admin {email}",
+    "roleOwner": "Owner",
+    "roleAdmin": "Admin",
+    "newMatch": "Nhập trận mới",
+    "viewSite": "Xem trang đội"
+  },
+  "team": {
+    "underConstruction": "Trang đội đang được xây dựng."
+  },
+  "payment": {
+    "paid": "Đã đóng",
+    "unpaid": "Chưa đóng"
+  },
+  "stepper": {
+    "label": "Tiến trình phiếu trận",
+    "progress": "Bước {current} / {total}",
+    "info": "Thông tin",
+    "attendance": "Điểm danh",
+    "goals": "Ghi bàn",
+    "money": "Chia tiền",
+    "save": "Khóa sổ"
+  },
+  "bean": {
+    "goals": "{count, plural, =0 {Chưa ghi bàn} other {# bàn}}",
+    "add": "Thêm bàn cho {name}",
+    "remove": "Bớt bàn của {name}"
+  },
+  "origin": {
+    "lot": "Lô",
+    "origin": "Xuất xứ",
+    "vintage": "Niên vụ",
+    "age": "{age} tuổi",
+    "position": "Vị trí",
+    "flavor": "Hương vị",
+    "matches": "{count} trận",
+    "goals": "{count} bàn",
+    "perMatch": "{value} bàn/trận",
+    "attendance": "{value}% chuyên cần"
+  },
+  "positions": {
+    "GK": "Thủ môn",
+    "DF": "Hậu vệ",
+    "MF": "Tiền vệ",
+    "FW": "Tiền đạo"
+  },
+  "foot": {
+    "right": "Chân phải",
+    "left": "Chân trái",
+    "both": "Hai chân"
+  },
+  "kit": {
+    "plain": "Trơn",
+    "stripes": "Sọc dọc",
+    "hoops": "Sọc ngang",
+    "halves": "Chia đôi",
+    "sash": "Sash chéo",
+    "shirtOf": "Áo số {number} của {name}"
+  },
+  "mascot": {
+    "waiting": "Voi con đang chờ",
+    "lost": "Voi con đi lạc",
+    "celebrating": "Voi con ăn mừng",
+    "sleeping": "Voi con đang ngủ"
+  },
+  "styleguide": {
+    "title": "Bộ nhận diện BAZAN",
+    "intro": "Trang ẩn để duyệt mọi thành phần giao diện ở cả hai giao diện và hai ngôn ngữ.",
+    "colors": "Bảng màu",
+    "typography": "Kiểu chữ",
+    "typeSample": "Đắk Lắk, Buôn Đôn, Nguyễn Ưng",
+    "brand": "Thành phần đặc trưng",
+    "ui": "Thành phần cơ bản",
+    "states": "Trạng thái",
+    "lightTheme": "Giao diện sáng",
+    "espressoTheme": "Giao diện Espresso",
+    "inputPlaceholder": "Tên đối thủ",
+    "switchLabel": "Đã đóng tiền",
+    "dialogTrigger": "Mở hộp thoại",
+    "dialogTitle": "Khóa sổ trận này?",
+    "dialogBody": "Sau khi khóa sổ, tỷ số và tiền chia sẽ hiển thị công khai.",
+    "sheetTrigger": "Mở bảng bên",
+    "sheetTitle": "Bộ lọc",
+    "toastTrigger": "Hiện thông báo",
+    "tabOverview": "Tổng quan",
+    "tabStats": "Chỉ số",
+    "cardTitle": "Trận gần nhất",
+    "cardBody": "FC Ea Kpam 3 – 1 FC Buôn Đôn",
+    "burst": "Bung hoa dã quỳ",
+    "cancel": "Hủy",
+    "confirm": "Đồng ý"
+  }
+}
