@@ -11,8 +11,10 @@ import { EmptyState } from "@/components/states/empty-state";
 import { FieldTypeBar } from "@/components/stats/field-type-bar";
 import { GoalsByMonthChart } from "@/components/stats/goals-by-month-chart";
 import { PeriodFilter } from "@/components/stats/period-filter";
+import { HeatPitch } from "@/components/tactics/heat-pitch";
 import { buttonVariants } from "@/components/ui/button";
 import { matchResult } from "@/lib/match-result";
+import { slotHeat } from "@/lib/formations";
 import { formatVnd } from "@/lib/money";
 import { parsePeriod, periodArgs } from "@/lib/period";
 import { getBilling, getMatchList, getPlayerMatchLog, getProfileStats, getPublicPlayer, getReferenceYear, getSeasons } from "@/lib/public-data";
@@ -156,6 +158,22 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
               <FieldTypeBar counts={stats.field_types} />
             </section>
           )}
+
+          <section aria-labelledby="tactics" className="space-y-3">
+            <div className="space-y-1">
+              <h2 id="tactics" className="font-display text-2xl font-extrabold">
+                {t("tacticsTitle")}
+              </h2>
+              <p className="text-sm text-ink-soft">{t("tacticsHint")}</p>
+            </div>
+            {slotHeat(stats.positions).length > 0 ? (
+              <div className="rounded-2xl border-2 border-border bg-card p-4">
+                <HeatPitch positions={stats.positions} />
+              </div>
+            ) : (
+              <p className="rounded-2xl border-2 border-dashed border-border p-4 text-sm text-ink-soft">{t("noPositions")}</p>
+            )}
+          </section>
 
           <section aria-labelledby="log" className="space-y-3">
             <h2 id="log" className="font-display text-2xl font-extrabold">

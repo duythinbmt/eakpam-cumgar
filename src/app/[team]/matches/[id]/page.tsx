@@ -9,8 +9,10 @@ import { ElephantMascot } from "@/components/brand/elephant-mascot";
 import { KitShirt, type KitPattern } from "@/components/brand/kit-shirt";
 import { PaidStamp } from "@/components/brand/paid-stamp";
 import { ThoCamBand } from "@/components/brand/tho-cam-band";
+import { BoardView } from "@/components/tactics/board-view";
 import { buttonVariants } from "@/components/ui/button";
 import { matchResult } from "@/lib/match-result";
+import { getMatchLineup } from "@/lib/lineup-data";
 import { formatVnd } from "@/lib/money";
 import { getPublicMatch } from "@/lib/public-data";
 import { uuid } from "@/lib/schemas/common";
@@ -35,7 +37,12 @@ export default async function MatchReportPage({ params }: PageProps<"/[team]/mat
   if (!uuid.safeParse(id).success) notFound();
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
-  const [match, t, format] = await Promise.all([getPublicMatch(team.id, id), getTranslations("report"), getFormatter()]);
+  const [match, lineup, t, format] = await Promise.all([
+    getPublicMatch(team.id, id),
+    getMatchLineup(team.id, id),
+    getTranslations("report"),
+    getFormatter(),
+  ]);
   if (!match) notFound();
 
   const internal = match.type === "internal";
@@ -195,16 +202,30 @@ export default async function MatchReportPage({ params }: PageProps<"/[team]/mat
         </div>
 
         <aside className="space-y-4">
-          {/* Lineup: filled in Phase 6 (tactics board). */}
-          <section aria-labelledby="lineup" className="space-y-3 rounded-2xl border-2 border-dashed border-border p-4 text-center">
+          <section
+            aria-labelledby="lineup"
+            className={cn("space-y-3 rounded-2xl border-2 p-4", lineup ? "border-border bg-card" : "border-dashed border-border text-center")}
+          >
             <h2 id="lineup" className="font-display text-xl font-extrabold">
               {t("lineup")}
+              {lineup && <span className="ml-2 font-numeric text-base font-bold text-ink-soft">{lineup.formation}</span>}
             </h2>
-            <div className="bg-pitch-rows mx-auto flex aspect-[3/4] max-w-56 items-center justify-center rounded-xl">
-              <KitShirt {...kit} className="w-16 opacity-90" />
-            </div>
-            <ElephantMascot pose="sleeping" className="mx-auto w-24" />
-            <p className="text-sm text-ink-soft">{t("noLineup")}</p>
+            {lineup ? (
+              <>
+                <BoardView lineup={lineup} kit={kit} orientation="portrait" dense className="mx-auto max-w-72" />
+                <Link href={`/${slug}/tactics/${lineup.id}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full")}>
+                  {t("viewLineup")}
+                </Link>
+              </>
+            ) : (
+              <>
+                <div className="pitch-farm mx-auto flex aspect-[3/4] max-w-56 items-center justify-center rounded-xl">
+                  <KitShirt {...kit} className="w-16 opacity-90" />
+                </div>
+                <ElephantMascot pose="sleeping" className="mx-auto w-24" />
+                <p className="text-sm text-ink-soft">{t("noLineup")}</p>
+              </>
+            )}
           </section>
           {match.kits && (
             <p className="text-center text-sm text-ink-soft">{t("kit", { name: match.kits.name })}</p>

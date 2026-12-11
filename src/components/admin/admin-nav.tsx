@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, LayoutDashboard, Settings, Users, Wallet } from "lucide-react";
+import { CalendarRange, LayoutDashboard, Map, Settings, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -10,6 +10,7 @@ const ITEMS = [
   { key: "dashboard", segment: "", icon: LayoutDashboard },
   { key: "billing", segment: "billing", icon: Wallet },
   { key: "players", segment: "players", icon: Users },
+  { key: "tactics", segment: "tactics", icon: Map },
   { key: "seasons", segment: "seasons", icon: CalendarRange },
   { key: "settings", segment: "settings", icon: Settings },
 ] as const;

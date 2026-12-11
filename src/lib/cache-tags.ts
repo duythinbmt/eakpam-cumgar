@@ -5,4 +5,5 @@ export const tags = {
   seasons: (teamId: string) => `seasons:${teamId}`,
   announcements: (teamId: string) => `announcements:${teamId}`,
   matches: (teamId: string) => `matches:${teamId}`,
+  lineups: (teamId: string) => `lineups:${teamId}`,
 };

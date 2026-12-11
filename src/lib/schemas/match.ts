@@ -42,6 +42,7 @@ export const matchSheetSchema = z
     roundingStep: z.union([z.literal(1), z.literal(1000), z.literal(5000), z.literal(10000)]),
     note: text(500),
     mvpKey: z.string().nullable(),
+    lineupId: z.uuid().nullable().optional(),
     participants: z.array(participantSchema).min(1, "noParticipants").max(60, "tooMany"),
   })
   .refine(

@@ -211,15 +211,6 @@
   .bg-burlap {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .23 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  /* Grass rows like coffee rows on a farm, for the tactics pitch. */
-  .bg-pitch-rows {
-    background-color: var(--ray);
-    background-image: repeating-linear-gradient(
-      0deg,
-      rgb(255 255 255 / 0.06) 0 22px,
-      transparent 22px 44px
-    );
-  }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -280,4 +271,26 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Tactics pitch: grass rows like a coffee farm on red basalt soil. Each row
+ * has a lighter band and a dotted line of "coffee bushes" along its middle.
+ * pitch-farm = rows across a portrait pitch; pitch-farm-x = landscape.
+ */
+@utility pitch-farm {
+  background-color: #2f5d3a;
+  background-image:
+    radial-gradient(circle, rgb(20 40 24 / 0.38) 0 1.6px, transparent 2.2px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 8.333%, transparent 8.333% 16.667%);
+  background-size: 15px 8.333%, auto;
+  background-position: 0 0, 0 0;
+}
+@utility pitch-farm-x {
+  background-color: #2f5d3a;
+  background-image:
+    radial-gradient(circle, rgb(20 40 24 / 0.38) 0 1.6px, transparent 2.2px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 8.333%, transparent 8.333% 16.667%);
+  background-size: 8.333% 15px, auto;
+  background-position: 0 0, 0 0;
 }

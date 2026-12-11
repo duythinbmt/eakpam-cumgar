@@ -46,6 +46,7 @@ export async function saveMatchSheet(teamSlug: string, input: unknown): Promise<
     rounding_step: m.roundingStep,
     note: m.note || null,
     status: "final",
+    lineup_id: m.lineupId ?? null,
     participants: m.participants.map((p) => ({
       id: p.id,
       player_id: p.playerId,
@@ -69,6 +70,16 @@ export async function saveMatchSheet(teamSlug: string, input: unknown): Promise<
     return fail("unknown");
   }
 
-  refresh(teamSlug, [tags.matches(auth.team.id), tags.players(auth.team.id)], "");
+  // The RPC attaches a lineup but never detaches one: do it when the sheet has none.
+  if (!m.lineupId) {
+    const { error: detachError } = await supabase
+      .from("lineups")
+      .update({ match_id: null })
+      .eq("team_id", auth.team.id)
+      .eq("match_id", data);
+    if (detachError) console.error("detach lineup failed", detachError);
+  }
+
+  refresh(teamSlug, [tags.matches(auth.team.id), tags.players(auth.team.id), tags.lineups(auth.team.id)], "");
   return ok({ id: data });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCheck, ListRestart, Plus, RotateCcw, Save, Split, TriangleAlert, UserPlus, Users, X } from "lucide-react";
+import { CheckCheck, ListRestart, Map as MapIcon, Plus, RotateCcw, Save, Split, Star, TriangleAlert, UserPlus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useReducer, useState, useSyncExternalStore, useTransition } from "react";
@@ -13,11 +13,12 @@ import { DaQuyBurst } from "@/components/brand/daquy-burst";
 import { ElephantMascot } from "@/components/brand/elephant-mascot";
 import { FootprintStepper } from "@/components/brand/footprint-stepper";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { halfShare } from "@/lib/billing";
-import type { SheetContext } from "@/lib/match-sheet-data";
+import type { SheetContext, SheetLineup } from "@/lib/match-sheet-data";
 import { formatVnd } from "@/lib/money";
 import { MATCH_TYPES } from "@/lib/schemas/match";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,7 @@ export function MatchSheet({
   const [sortBy, setSortBy] = useState<"number" | "frequency">("number");
   const [guestName, setGuestName] = useState("");
   const [editingAmount, setEditingAmount] = useState<string | null>(null);
+  const [lineupOpen, setLineupOpen] = useState(false);
 
   // ---------- Draft (localStorage) ----------
   const draftKey = state.id ? `match-draft:${teamId}:${state.id}` : `match-draft:${teamId}`;
@@ -137,6 +139,19 @@ export function MatchSheet({
     if (!name) return;
     dispatch({ type: "addGuest", name, key: `guest:${crypto.randomUUID()}` });
     setGuestName("");
+  }
+
+  // Lineups free to attach here (not on another match), plus templates (prefill only).
+  const lineupChoices = context.lineups
+    .filter((l) => l.isTemplate || !l.matchId || l.matchId === state.id)
+    .sort((a, b) => Number(a.isTemplate) - Number(b.isTemplate));
+  const attachedLineup = state.lineupId ? context.lineups.find((l) => l.id === state.lineupId) : undefined;
+
+  function importLineup(l: SheetLineup) {
+    const people = l.people.map((p) => ({ ...p, key: p.playerId ?? `guest:${crypto.randomUUID()}` }));
+    dispatch({ type: "fromLineup", lineupId: l.isTemplate ? (state.lineupId ?? null) : l.id, fieldType: l.fieldType, kitId: l.kitId, people });
+    toast.success(t("lineupImported", { count: people.length }));
+    setLineupOpen(false);
   }
 
   function save() {
@@ -338,10 +353,62 @@ export function MatchSheet({
             </div>
           </div>
 
-          {/* Enabled in Phase 6 (tactics board). */}
-          <Button type="button" variant="outline" disabled>
-            {t("fromLineup")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={() => setLineupOpen(true)}>
+              <MapIcon aria-hidden="true" />
+              {t("fromLineup")}
+            </Button>
+            {state.lineupId && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-ray/15 py-1 pr-1 pl-3 text-sm font-semibold">
+                {t("lineupAttached", { name: attachedLineup?.name ?? "…" })}
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={t("detachLineup")}
+                  onClick={() => dispatch({ type: "set", patch: { lineupId: null } })}
+                >
+                  <X />
+                </Button>
+              </span>
+            )}
+          </div>
+          <Dialog open={lineupOpen} onOpenChange={setLineupOpen}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>{t("fromLineupTitle")}</DialogTitle>
+                <DialogDescription>{t("fromLineupHint")}</DialogDescription>
+              </DialogHeader>
+              {lineupChoices.length === 0 ? (
+                <p className="rounded-xl bg-muted p-3 text-sm text-ink-soft">{t("noLineups")}</p>
+              ) : (
+                <ul className="grid max-h-[50dvh] gap-2 overflow-y-auto">
+                  {lineupChoices.map((l) => (
+                    <li key={l.id}>
+                      <button
+                        type="button"
+                        onClick={() => importLineup(l)}
+                        className={cn(
+                          "flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left",
+                          l.id === state.lineupId ? "border-ray bg-ray/10" : "border-border bg-background hover:border-espresso",
+                        )}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">
+                            {l.isTemplate && <Star className="mr-1 inline size-3.5 fill-daquy text-daquy" aria-hidden="true" />}
+                            {l.name}
+                          </span>
+                          <span className="block text-sm text-ink-soft">
+                            {t("fieldN", { n: l.fieldType })} · {l.formation} · {t("summaryPeople", { count: l.people.length })}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
       </Block>
 

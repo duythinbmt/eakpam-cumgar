@@ -21,6 +21,36 @@ describe("match sheet reducer", () => {
     expect(s.rows.p1).toBeUndefined();
   });
 
+  it("fills attendance from a line-up without duplicates and attaches it", () => {
+    let s = reducer(base(), { type: "toggle", key: "p1", playerId: "p1" });
+    s = reducer(s, { type: "addGuest", name: "Tú", key: "guest:old" });
+    s = reducer(s, {
+      type: "fromLineup",
+      lineupId: "00000000-0000-4000-8000-000000000001",
+      fieldType: 5,
+      kitId: null,
+      people: [
+        { key: "p1", playerId: "p1", guestName: null },
+        { key: "p2", playerId: "p2", guestName: null },
+        { key: "guest:a", playerId: null, guestName: " tú " },
+        { key: "guest:b", playerId: null, guestName: "Khoa" },
+      ],
+    });
+    expect(s.order).toEqual(["p1", "guest:old", "p2", "guest:b"]);
+    expect(s.rows["guest:b"]?.guestName).toBe("Khoa");
+    expect(s.fieldType).toBe(5);
+    expect(s.kitId).toBe("");
+    expect(toPayload(s).lineupId).toBe("00000000-0000-4000-8000-000000000001");
+  });
+
+  it("puts line-up players on side A in an internal match", () => {
+    let s = reducer(base(), { type: "set", patch: { type: "internal" } });
+    s = reducer(s, { type: "fromLineup", lineupId: null, fieldType: 7, kitId: "k", people: [{ key: "p9", playerId: "p9", guestName: null }] });
+    expect(s.rows.p9?.side).toBe("A");
+    expect(s.kitId).toBe("k");
+    expect(toPayload(s).lineupId).toBeNull();
+  });
+
   it("removing the MVP clears the MVP", () => {
     let s = reducer(base(), { type: "toggle", key: "p1", playerId: "p1" });
     s = reducer(s, { type: "set", patch: { mvpKey: "p1" } });

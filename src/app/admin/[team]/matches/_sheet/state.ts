@@ -37,7 +37,11 @@ export type SheetState = {
   mvpKey: string | null;
   rows: Record<string, Row>;
   order: string[]; // attendance order of present keys
+  /** Lineup attached to the match on save (set by "fill in from a line-up"). */
+  lineupId?: string | null;
 };
+
+export type LineupPerson = { key: string; playerId: string | null; guestName: string | null };
 
 export type Action =
   | { type: "set"; patch: Partial<SheetState> }
@@ -49,7 +53,15 @@ export type Action =
   | { type: "removeRow"; key: string }
   | { type: "row"; key: string; patch: Partial<Row> }
   | { type: "allPaid"; paid: boolean }
-  | { type: "breakdown"; field: keyof Breakdown; amount: number };
+  | { type: "breakdown"; field: keyof Breakdown; amount: number }
+  | {
+      type: "fromLineup";
+      lineupId: string | null;
+      fieldType: 5 | 7 | 11;
+      kitId: string | null;
+      /** guests carry a fresh key; players use their id */
+      people: LineupPerson[];
+    };
 
 function newRow(key: string, playerId: string | null, guestName = ""): Row {
   return { key, id: null, playerId, guestName, side: null, goals: 0, override: null, isPaid: false };
@@ -111,6 +123,36 @@ export function reducer(state: SheetState, action: Action): SheetState {
       const rows = Object.fromEntries(Object.entries(state.rows).map(([k, r]) => [k, { ...r, isPaid: action.paid }]));
       return { ...state, rows };
     }
+    case "fromLineup": {
+      // Mark everyone on the line-up present (keeps who is already there).
+      const rows = { ...state.rows };
+      const order = [...state.order];
+      const side = state.type === "internal" ? ("A" as Side) : null;
+      const guestNames = new Set(
+        Object.values(rows)
+          .filter((r) => !r.playerId)
+          .map((r) => r.guestName.trim().toLowerCase()),
+      );
+      for (const person of action.people) {
+        if (person.playerId) {
+          if (rows[person.playerId]) continue;
+          rows[person.playerId] = { ...newRow(person.playerId, person.playerId), side };
+          order.push(person.playerId);
+        } else if (person.guestName && !guestNames.has(person.guestName.trim().toLowerCase())) {
+          guestNames.add(person.guestName.trim().toLowerCase());
+          rows[person.key] = { ...newRow(person.key, null, person.guestName.trim()), side };
+          order.push(person.key);
+        }
+      }
+      return {
+        ...state,
+        rows,
+        order,
+        fieldType: action.fieldType,
+        kitId: action.kitId ?? state.kitId,
+        lineupId: action.lineupId,
+      };
+    }
     case "breakdown": {
       const breakdown = { ...(state.breakdown ?? { pitch: 0, water: 0, referee: 0, other: 0 }), [action.field]: action.amount };
       return { ...state, breakdown, totalCost: sum(breakdown) };
@@ -162,6 +204,7 @@ export function toPayload(state: SheetState): MatchSheetInput {
     roundingStep: state.roundingStep,
     note: state.note,
     mvpKey: state.mvpKey,
+    lineupId: state.lineupId ?? null,
     participants: presentRows(state).map((r) => ({
       key: r.key,
       id: r.id,
@@ -202,6 +245,7 @@ export function emptySheet(
     mvpKey: null,
     rows: {},
     order: [],
+    lineupId: null,
   };
 }
 
@@ -236,6 +280,7 @@ type DbMatch = {
   note: string | null;
   mvp_participant_id: string | null;
   match_participants: DbParticipant[];
+  lineups?: { id: string } | null;
 };
 
 /** Rebuild the sheet from a saved match (edit mode). */
@@ -285,5 +330,6 @@ export function sheetFromMatch(m: DbMatch): SheetState {
     mvpKey,
     rows,
     order,
+    lineupId: m.lineups?.id ?? null,
   };
 }

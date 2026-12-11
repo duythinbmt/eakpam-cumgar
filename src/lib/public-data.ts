@@ -328,7 +328,8 @@ export async function getProfileStats(
   args: { p_from?: string; p_to?: string; p_season?: string },
 ): Promise<ProfileStats> {
   "use cache";
-  cacheTag(tags.matches(teamId), tags.players(teamId));
+  // positions come from lineups attached to matches
+  cacheTag(tags.matches(teamId), tags.players(teamId), tags.lineups(teamId));
   cacheLife("hours");
 
   const { data, error } = await createPublicClient().rpc("player_profile_stats", { p_player: playerId, ...args });

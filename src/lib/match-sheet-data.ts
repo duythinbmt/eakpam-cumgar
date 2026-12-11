@@ -2,6 +2,7 @@ import "server-only";
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import { TEAM_TIME_ZONE } from "@/lib/dates";
+import { boardPeople } from "@/lib/lineup";
 import { createClient } from "@/lib/supabase/server";
 
 export type SheetPlayer = {
@@ -13,11 +14,24 @@ export type SheetPlayer = {
   frequency: number; // appearances in the last 10 final matches
 };
 
+export type SheetLineup = {
+  id: string;
+  name: string;
+  formation: string;
+  fieldType: 5 | 7 | 11;
+  kitId: string | null;
+  isTemplate: boolean;
+  matchId: string | null;
+  updatedAt: string | null;
+  people: { playerId: string | null; guestName: string | null }[];
+};
+
 export type SheetContext = {
   players: SheetPlayer[];
   kits: { id: string; name: string }[];
   seasons: { id: string; name: string; startsOn: string; endsOn: string | null }[];
   opponents: string[];
+  lineups: SheetLineup[];
   defaults: { fieldType: 5 | 7 | 11; kitId: string; roundingStep: 1 | 1000 | 5000 | 10000 };
 };
 
@@ -28,7 +42,7 @@ const asStep = (n: number | null | undefined): 1 | 1000 | 5000 | 10000 =>
 /** Everything the match sheet needs, read with the admin session (RLS applies). */
 export async function getSheetContext(teamId: string): Promise<SheetContext> {
   const supabase = await createClient();
-  const [team, players, kits, seasons, recent] = await Promise.all([
+  const [team, players, kits, seasons, recent, lineups] = await Promise.all([
     supabase.from("teams").select("default_field_type, default_kit_id, rounding_step").eq("id", teamId).single(),
     supabase
       .from("players")
@@ -43,8 +57,14 @@ export async function getSheetContext(teamId: string): Promise<SheetContext> {
       .eq("team_id", teamId)
       .order("played_at", { ascending: false })
       .limit(50),
+    supabase
+      .from("lineups")
+      .select("id, name, formation, field_type, kit_id, is_template, match_id, updated_at, lineup_slots(slot_key, is_bench, player_id, guest_name, jersey_number)")
+      .eq("team_id", teamId)
+      .order("updated_at", { ascending: false })
+      .limit(30),
   ]);
-  for (const r of [team, players, kits, seasons, recent]) {
+  for (const r of [team, players, kits, seasons, recent, lineups]) {
     if (r.error) throw new Error(`Failed to load match sheet data: ${r.error.message}`);
   }
 
@@ -70,6 +90,17 @@ export async function getSheetContext(teamId: string): Promise<SheetContext> {
     kits: kits.data ?? [],
     seasons: (seasons.data ?? []).map((s) => ({ id: s.id, name: s.name, startsOn: s.starts_on, endsOn: s.ends_on })),
     opponents,
+    lineups: (lineups.data ?? []).map((l) => ({
+      id: l.id,
+      name: l.name,
+      formation: l.formation,
+      fieldType: asField(l.field_type),
+      kitId: l.kit_id,
+      isTemplate: l.is_template,
+      matchId: l.match_id,
+      updatedAt: l.updated_at,
+      people: boardPeople(l.lineup_slots),
+    })),
     defaults: {
       // Smart defaults: same pitch and kit as the last match, else team defaults.
       fieldType: asField(last?.field_type ?? team.data?.default_field_type),
@@ -85,7 +116,7 @@ export async function getMatchForEdit(teamId: string, matchId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("matches")
-    .select("*, match_participants!match_participants_match_id_fkey(*)")
+    .select("*, match_participants!match_participants_match_id_fkey(*), lineups(id)")
     .eq("team_id", teamId)
     .eq("id", matchId)
     .maybeSingle();
