@@ -14,6 +14,7 @@ export type SquadPlayer = {
   displayName: string | null;
   number: number | null;
   birthYear: number | null;
+  origin: string | null;
   position: "GK" | "DF" | "MF" | "FW" | null;
   foot: "right" | "left" | "both" | null;
   status: "active" | "paused" | "left";
@@ -30,7 +31,7 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
   const [{ data: players, error }, { data: board }] = await Promise.all([
     supabase
       .from("players")
-      .select("id, full_name, display_name, jersey_number, birth_year, position, preferred_foot, status, avatar_path")
+      .select("id, full_name, display_name, jersey_number, birth_year, origin, position, preferred_foot, status, avatar_path")
       .eq("team_id", teamId)
       .order("jersey_number", { ascending: true, nullsFirst: false })
       .order("full_name"),
@@ -47,6 +48,7 @@ export async function getSquad(teamId: string): Promise<SquadPlayer[]> {
       displayName: p.display_name,
       number: p.jersey_number,
       birthYear: p.birth_year,
+      origin: p.origin,
       position: p.position,
       foot: p.preferred_foot,
       status: p.status,
@@ -329,7 +331,7 @@ export async function getPublicPlayer(teamId: string, playerId: string) {
 
   const { data, error } = await createPublicClient()
     .from("players")
-    .select("id, full_name, display_name, jersey_number, birth_year, position, preferred_foot, status, joined_on, left_on, avatar_path")
+    .select("id, full_name, display_name, jersey_number, birth_year, origin, position, preferred_foot, status, joined_on, left_on, avatar_path")
     .eq("team_id", teamId)
     .eq("id", playerId)
     .maybeSingle();

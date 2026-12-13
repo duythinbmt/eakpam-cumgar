@@ -24,6 +24,18 @@ describe("parsePlayerRows", () => {
     expect(rows[1].input).toMatchObject({ position: "GK", foot: "left", joinedOn: today });
   });
 
+  it("reads an optional 8th column as the origin", () => {
+    const rows = parsePlayerRows("Văn Duy\t\t94\t2002\tMF\tPhải\t\t Buôn Ma Thuột \nA\t\t7", { today });
+    expect(rows[0].errors).toEqual([]);
+    expect(rows[0].input.origin).toBe("Buôn Ma Thuột");
+    expect(rows[1].input.origin).toBe("");
+  });
+
+  it("rejects an origin longer than 60 characters", () => {
+    const rows = parsePlayerRows(`A\t\t\t\t\t\t\t${"x".repeat(61)}`, { today });
+    expect(rows[0].errors).toContain("tooLong");
+  });
+
   it("handles Windows line endings and blank lines", () => {
     const rows = parsePlayerRows("A\t\t7\r\n\r\nB\t\t8\r\n", { today });
     expect(rows.map((r) => r.input.fullName)).toEqual(["A", "B"]);

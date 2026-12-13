@@ -13,6 +13,7 @@ import { useErrorText } from "@/components/admin/use-error-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { DEFAULT_ORIGIN } from "@/lib/player-origin";
 import { FEET, PLAYER_STATUSES, POSITIONS, type PlayerInput, type PlayerValues, playerSchema } from "@/lib/schemas/player";
 import { compressAndUpload } from "@/lib/upload";
 import type { ManagedPlayer } from "./players-manager";
@@ -49,12 +50,13 @@ export function PlayerForm({
           displayName: player.display_name ?? "",
           jerseyNumber: player.jersey_number?.toString() ?? "",
           birthYear: player.birth_year?.toString() ?? "",
+          origin: player.origin ?? "",
           position: player.position ?? "",
           foot: player.preferred_foot ?? "",
           status: player.status,
           joinedOn: player.joined_on,
         }
-      : { fullName: "", displayName: "", jerseyNumber: "", birthYear: "", position: "", foot: "", status: "active", joinedOn: today },
+      : { fullName: "", displayName: "", jerseyNumber: "", birthYear: "", origin: "", position: "", foot: "", status: "active", joinedOn: today },
   });
   const err = (k: keyof PlayerInput) => errorText(form.formState.errors[k]?.message);
 
@@ -138,6 +140,9 @@ export function PlayerForm({
           <Input {...fieldA11y("p-birth", err("birthYear"))} {...form.register("birthYear")} inputMode="numeric" className="font-numeric text-lg" />
         </Field>
       </div>
+      <Field id="p-origin" label={t("origin")} hint={t("originHint", { fallback: DEFAULT_ORIGIN })} error={err("origin")}>
+        <Input {...fieldA11y("p-origin", err("origin"))} {...form.register("origin")} placeholder={DEFAULT_ORIGIN} autoComplete="off" />
+      </Field>
       {clash && (
         <p role="status" className="flex items-start gap-2 rounded-xl border-2 border-daquy bg-daquy/15 p-3 text-sm font-medium">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

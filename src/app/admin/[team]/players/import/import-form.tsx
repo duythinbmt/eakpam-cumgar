@@ -14,7 +14,7 @@ import { parsePlayerRows } from "@/lib/import-players";
 import { MAX_IMPORT_ROWS } from "@/lib/schemas/player";
 import { cn } from "@/lib/utils";
 
-const COLUMNS = ["fullName", "displayName", "jerseyNumber", "birthYear", "position", "foot", "joinedOn"] as const;
+const COLUMNS = ["fullName", "displayName", "jerseyNumber", "birthYear", "position", "foot", "joinedOn", "origin"] as const;
 
 export function ImportForm({ teamSlug, today, takenNumbers }: { teamSlug: string; today: string; takenNumbers: number[] }) {
   const t = useTranslations("import");
@@ -76,7 +76,7 @@ export function ImportForm({ teamSlug, today, takenNumbers }: { teamSlug: string
                 : t("summaryOk", { total: rows.length })}
           </p>
           <div className="overflow-x-auto rounded-xl border-2 border-border">
-            <table className="w-full min-w-[44rem] text-left text-sm">
+            <table className="w-full min-w-[50rem] text-left text-sm">
               <caption className="sr-only">{t("preview")}</caption>
               <thead className="bg-muted">
                 <tr>

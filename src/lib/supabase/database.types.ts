@@ -494,6 +494,7 @@ export type Database = {
         Row: {
           avatar_path: string | null;
           birth_year: number | null;
+          origin: string | null;
           created_at: string | null;
           display_name: string | null;
           full_name: string;
@@ -511,6 +512,7 @@ export type Database = {
         Insert: {
           avatar_path?: string | null;
           birth_year?: number | null;
+          origin?: string | null;
           created_at?: string | null;
           display_name?: string | null;
           full_name: string;
@@ -527,6 +529,7 @@ export type Database = {
         Update: {
           avatar_path?: string | null;
           birth_year?: number | null;
+          origin?: string | null;
           created_at?: string | null;
           display_name?: string | null;
           full_name?: string;

@@ -93,6 +93,7 @@ export function SquadGrid({ players, referenceYear, kit, teamSlug }: { players: 
                   fullName: p.fullName,
                   displayName: p.displayName,
                   birthYear: p.birthYear,
+                  origin: p.origin,
                   position: p.position,
                   foot: p.foot,
                   avatarUrl: p.avatarUrl,

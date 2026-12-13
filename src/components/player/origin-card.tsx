@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 import { KitShirt, type KitPattern } from "@/components/brand/kit-shirt";
 import { ThoCamBand } from "@/components/brand/tho-cam-band";
+import { DEFAULT_ORIGIN } from "@/lib/player-origin";
 import { cn } from "@/lib/utils";
 
 export type OriginCardPlayer = {
@@ -11,7 +12,8 @@ export type OriginCardPlayer = {
   birthYear?: number | null;
   position?: "GK" | "DF" | "MF" | "FW" | null;
   foot?: "right" | "left" | "both" | null;
-  origin?: string;
+  /** Where the player is from; empty = the team's home. */
+  origin?: string | null;
   stats?: { matches: number; goals: number; attendancePct: number };
   avatarUrl?: string | null;
 };
@@ -51,7 +53,7 @@ export function OriginCard({
   const perMatch = stats && stats.matches > 0 ? stats.goals / stats.matches : 0;
 
   const rows: [string, string][] = [
-    [t("origin"), player.origin ?? "Ea Kpam · Cư M'gar"],
+    [t("origin"), player.origin || DEFAULT_ORIGIN],
   ];
   if (player.birthYear && !compact) {
     rows.push([t("vintage"), `${player.birthYear} (${t("age", { age: referenceYear - player.birthYear })})`]);

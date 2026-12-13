@@ -92,7 +92,7 @@ export async function listPlayersForAdmin(teamId: string) {
   const { data, error } = await supabase
     .from("players")
     .select(
-      "id, full_name, display_name, jersey_number, birth_year, position, preferred_foot, status, joined_on, left_on, avatar_path, match_participants(count)",
+      "id, full_name, display_name, jersey_number, birth_year, origin, position, preferred_foot, status, joined_on, left_on, avatar_path, match_participants(count)",
     )
     .eq("team_id", teamId)
     .order("jersey_number", { ascending: true, nullsFirst: false })

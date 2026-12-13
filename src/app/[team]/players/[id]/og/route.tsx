@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { C } from "@/lib/og/colors";
 import { notFoundImage, ogContext } from "@/lib/og/context";
 import { imageDataUri, NUM, OgFrame, ogResponse, OgShirt, OgThoCam } from "@/lib/og/parts";
+import { DEFAULT_ORIGIN } from "@/lib/player-origin";
 import { getProfileStats, getPublicPlayer, getReferenceYear } from "@/lib/public-data";
 import { uuid } from "@/lib/schemas/common";
 import { teamKit } from "@/lib/team-kit";
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/[team]/players/[
   const avatar = await imageDataUri(player.avatarUrl, 480);
 
   const name = player.display_name || player.full_name;
-  const rows: [string, string][] = [[t("origin.origin"), "Ea Kpam · Cư M'gar"]];
+  const rows: [string, string][] = [[t("origin.origin"), player.origin || DEFAULT_ORIGIN]];
   if (player.birth_year) rows.push([t("origin.vintage"), `${player.birth_year} (${t("origin.age", { age: year - player.birth_year })})`]);
   if (player.position || player.preferred_foot) {
     rows.push([

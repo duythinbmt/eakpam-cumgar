@@ -2,7 +2,7 @@ import { type PlayerInput, playerSchema } from "@/lib/schemas/player";
 
 /**
  * Parse rows copied from Google Sheets / Excel (tab separated), columns:
- * Tên | Tên thi đấu | Số áo | Năm sinh | Vị trí (GK/DF/MF/FW) | Chân thuận | Ngày gia nhập
+ * Tên | Tên thi đấu | Số áo | Năm sinh | Vị trí (GK/DF/MF/FW) | Chân thuận | Ngày gia nhập | Xuất xứ
  * Pure function: unit-tested, used for the preview and re-checked on save.
  */
 
@@ -80,7 +80,7 @@ export function parsePlayerRows(
     const cells = raw.split("\t").map((c) => c.trim());
     if (rows.length === 0 && looksLikeHeader(cells)) return;
 
-    const [fullName = "", displayName = "", jersey = "", birthYear = "", pos = "", foot = "", joined = ""] = cells;
+    const [fullName = "", displayName = "", jersey = "", birthYear = "", pos = "", foot = "", joined = "", origin = ""] = cells;
     const errors: string[] = [];
 
     const position = parsePosition(pos);
@@ -95,6 +95,7 @@ export function parsePlayerRows(
       displayName,
       jerseyNumber: jersey,
       birthYear,
+      origin,
       position: position ?? "",
       foot: preferredFoot ?? "",
       status: "active",
