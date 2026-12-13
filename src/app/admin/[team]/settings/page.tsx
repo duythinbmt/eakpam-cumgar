@@ -2,10 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
 import { Brewing } from "@/components/states/brewing";
-import { getTeamSettings, listAdmins, listKits } from "@/lib/admin-data";
+import { getTeamSettings, listAdmins, listBankAccounts, listKits } from "@/lib/admin-data";
 import { requireTeamAdmin } from "@/lib/auth";
 import { publicAssetUrl } from "@/lib/supabase/public";
 import { AdminManager } from "./admin-manager";
+import { BankAccountsManager } from "./bank-accounts-manager";
 import { LogoUploader } from "./logo-uploader";
 import { TeamSettingsForm } from "./team-settings-form";
 
@@ -21,10 +22,11 @@ async function Settings({ params }: { params: Promise<{ team: string }> }) {
   const { team: slug } = await params;
   const auth = await requireTeamAdmin(slug);
   if (!auth.ok) return null;
-  const [team, kits, admins, t] = await Promise.all([
+  const [team, kits, admins, accounts, t] = await Promise.all([
     getTeamSettings(auth.team.id),
     listKits(auth.team.id),
     listAdmins(auth.team.id),
+    listBankAccounts(auth.team.id),
     getTranslations("settings"),
   ]);
 
@@ -50,9 +52,6 @@ async function Settings({ params }: { params: Promise<{ team: string }> }) {
           homeCity: team.home_city ?? "",
           primaryColor: team.primary_color ?? "#B5452A",
           secondaryColor: team.secondary_color ?? "#F4ECDF",
-          bankBin: team.bank_bin ?? "",
-          bankAccountNo: team.bank_account_no ?? "",
-          bankAccountName: team.bank_account_name ?? "",
           defaultFieldType: String(team.default_field_type ?? 7) as "5" | "7" | "11",
           defaultKitId: team.default_kit_id ?? "",
           roundingStep: (["1", "1000", "5000", "10000"].includes(String(team.rounding_step))
@@ -60,6 +59,7 @@ async function Settings({ params }: { params: Promise<{ team: string }> }) {
             : "1000") as "1" | "1000" | "5000" | "10000",
         }}
       />
+      <BankAccountsManager teamSlug={slug} accounts={accounts} />
       <AdminManager
         teamSlug={slug}
         admins={admins}

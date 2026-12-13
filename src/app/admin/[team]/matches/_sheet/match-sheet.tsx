@@ -638,6 +638,27 @@ export function MatchSheet({
             </Button>
           </div>
 
+          {context.bankAccounts.length > 0 && (
+            <div className="space-y-1.5">
+              <label htmlFor="bank-account" className="text-sm font-semibold">
+                {t("bankAccount")}
+              </label>
+              <NativeSelect
+                id="bank-account"
+                value={state.bankAccountId ?? ""}
+                onChange={(e) => dispatch({ type: "set", patch: { bankAccountId: e.target.value } })}
+              >
+                {!context.bankAccounts.some((a) => a.id === state.bankAccountId) && <option value="">{t("bankAccountDefault")}</option>}
+                {context.bankAccounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.isDefault ? `${a.label} (${t("bankAccountIsDefault")})` : a.label}
+                  </option>
+                ))}
+              </NativeSelect>
+              <p className="text-sm text-ink-soft">{t("bankAccountHint")}</p>
+            </div>
+          )}
+
           <Segmented
             name="rounding"
             label={t("rounding")}

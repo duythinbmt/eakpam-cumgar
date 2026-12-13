@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireTeamAdmin } from "@/lib/auth";
+import { accountFor } from "@/lib/bank-accounts";
 import { bankByBin } from "@/lib/banks";
 import { buildDuesSheet } from "@/lib/dues-sheet";
 import { DuesImage, duesImageHeight } from "@/lib/og/dues-image";
@@ -35,8 +36,9 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/admin/[team]/bil
     })),
   );
 
-  const account = { bin: team.bank.bin ?? "", accountNo: team.bank.accountNo ?? "", accountName: team.bank.accountName };
-  const bank = canUseVietQr(account)
+  // The account chosen for this match (or the team default).
+  const account = accountFor(team.bankAccounts, match.bank_account_id);
+  const bank = account && canUseVietQr(account)
     ? {
         name: bankByBin(account.bin)?.name ?? account.bin,
         accountNo: account.accountNo,

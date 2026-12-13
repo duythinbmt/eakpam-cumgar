@@ -2,6 +2,7 @@ import "server-only";
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import { TEAM_TIME_ZONE } from "@/lib/dates";
+import { accountLabel } from "@/lib/bank-accounts";
 import { boardPeople } from "@/lib/lineup";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +33,9 @@ export type SheetContext = {
   seasons: { id: string; name: string; startsOn: string; endsOn: string | null }[];
   opponents: string[];
   lineups: SheetLineup[];
-  defaults: { fieldType: 5 | 7 | 11; kitId: string; roundingStep: 1 | 1000 | 5000 | 10000 };
+  /** Receiving accounts, default first. */
+  bankAccounts: { id: string; label: string; isDefault: boolean }[];
+  defaults: { fieldType: 5 | 7 | 11; kitId: string; roundingStep: 1 | 1000 | 5000 | 10000; bankAccountId: string };
 };
 
 const asField = (n: number | null | undefined): 5 | 7 | 11 => (n === 5 || n === 11 ? n : 7);
@@ -42,7 +45,7 @@ const asStep = (n: number | null | undefined): 1 | 1000 | 5000 | 10000 =>
 /** Everything the match sheet needs, read with the admin session (RLS applies). */
 export async function getSheetContext(teamId: string): Promise<SheetContext> {
   const supabase = await createClient();
-  const [team, players, kits, seasons, recent, lineups] = await Promise.all([
+  const [team, players, kits, seasons, recent, lineups, accounts] = await Promise.all([
     supabase.from("teams").select("default_field_type, default_kit_id, rounding_step").eq("id", teamId).single(),
     supabase
       .from("players")
@@ -63,8 +66,14 @@ export async function getSheetContext(teamId: string): Promise<SheetContext> {
       .eq("team_id", teamId)
       .order("updated_at", { ascending: false })
       .limit(30),
+    supabase
+      .from("bank_accounts")
+      .select("id, label, bin, account_no, account_name, is_default")
+      .eq("team_id", teamId)
+      .order("is_default", { ascending: false })
+      .order("created_at"),
   ]);
-  for (const r of [team, players, kits, seasons, recent, lineups]) {
+  for (const r of [team, players, kits, seasons, recent, lineups, accounts]) {
     if (r.error) throw new Error(`Failed to load match sheet data: ${r.error.message}`);
   }
 
@@ -101,11 +110,17 @@ export async function getSheetContext(teamId: string): Promise<SheetContext> {
       updatedAt: l.updated_at,
       people: boardPeople(l.lineup_slots),
     })),
+    bankAccounts: (accounts.data ?? []).map((a) => ({
+      id: a.id,
+      isDefault: a.is_default,
+      label: accountLabel({ id: a.id, label: a.label, bin: a.bin, accountNo: a.account_no, accountName: a.account_name, isDefault: a.is_default }),
+    })),
     defaults: {
       // Smart defaults: same pitch and kit as the last match, else team defaults.
       fieldType: asField(last?.field_type ?? team.data?.default_field_type),
       kitId: last?.kit_id ?? team.data?.default_kit_id ?? "",
       roundingStep: asStep(team.data?.rounding_step),
+      bankAccountId: (accounts.data ?? []).find((a) => a.is_default)?.id ?? "",
     },
   };
 }

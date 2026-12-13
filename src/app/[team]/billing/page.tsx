@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { PayAllButtons } from "@/components/billing/pay-all-buttons";
 import { VietQrSheet } from "@/components/billing/vietqr-sheet";
 import { PaidStamp } from "@/components/brand/paid-stamp";
 import { ShareButton } from "@/components/share/share-button";
@@ -11,7 +12,8 @@ import { formatVnd } from "@/lib/money";
 import { type BillingPerson, getBilling } from "@/lib/public-data";
 import { getTeamBySlug } from "@/lib/teams";
 import { cn } from "@/lib/utils";
-import { type BankAccount, canUseVietQr, dayMonthInZone, transferNote } from "@/lib/vietqr";
+import { accountFor, type TeamBankAccount } from "@/lib/bank-accounts";
+import { canUseVietQr, dayMonthInZone, transferNote } from "@/lib/vietqr";
 
 export async function generateMetadata({ params }: PageProps<"/[team]/billing">): Promise<Metadata> {
   const { team: slug } = await params;
@@ -24,8 +26,7 @@ export default async function BillingPage({ params }: PageProps<"/[team]/billing
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
   const [{ people, totals }, t, format] = await Promise.all([getBilling(team.id), getTranslations("billing"), getFormatter()]);
-  const bank = { bin: team.bank.bin ?? "", accountNo: team.bank.accountNo ?? "", accountName: team.bank.accountName };
-  const qrBank = canUseVietQr(bank) ? bank : null;
+  const accounts = team.bankAccounts.filter(canUseVietQr);
   const members = people.filter((p) => !p.isGuest);
   const guests = people.filter((p) => p.isGuest);
   const debtors = people.filter((p) => p.outstanding > 0).length;
@@ -59,18 +60,18 @@ export default async function BillingPage({ params }: PageProps<"/[team]/billing
         <EmptyState pose="sleeping" message={t("empty")} />
       ) : (
         <>
-          <PeopleList people={members} slug={slug} bank={qrBank} t={t} format={format} />
+          <PeopleList people={members} slug={slug} accounts={accounts} t={t} format={format} />
           {guests.length > 0 && (
             <section aria-labelledby="guests" className="space-y-2">
               <h2 id="guests" className="font-display text-xl font-extrabold">
                 {t("guests")}
               </h2>
-              <PeopleList people={guests} slug={slug} bank={qrBank} t={t} format={format} />
+              <PeopleList people={guests} slug={slug} accounts={accounts} t={t} format={format} />
             </section>
           )}
         </>
       )}
-      {!qrBank && people.length > 0 && <p className="text-sm text-ink-soft">{t("noBank")}</p>}
+      {accounts.length === 0 && people.length > 0 && <p className="text-sm text-ink-soft">{t("noBank")}</p>}
     </div>
   );
 }
@@ -78,13 +79,13 @@ export default async function BillingPage({ params }: PageProps<"/[team]/billing
 function PeopleList({
   people,
   slug,
-  bank,
+  accounts,
   t,
   format,
 }: {
   people: BillingPerson[];
   slug: string;
-  bank: BankAccount | null;
+  accounts: TeamBankAccount[];
   t: Awaited<ReturnType<typeof getTranslations<"billing">>>;
   format: Awaited<ReturnType<typeof getFormatter>>;
 }) {
@@ -112,19 +113,20 @@ function PeopleList({
               <ChevronDown className="size-5 shrink-0 text-ink-soft transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <div className="space-y-3 border-t-2 border-dashed border-border p-3">
-              {p.outstanding > 0 && bank && (
-                <VietQrSheet
-                  bank={bank}
-                  amount={p.outstanding}
-                  note={transferNote(`${p.name} tra het`)}
+              {p.outstanding > 0 && (
+                <PayAllButtons
+                  accounts={accounts}
+                  lines={p.lines}
+                  name={p.name}
                   title={t("payAllTitle", { name: p.name })}
-                  label={t("payAll", { amount: formatVnd(p.outstanding) })}
-                  size="default"
-                  className="w-full"
+                  label={(amount) => t("payAll", { amount: formatVnd(amount) })}
+                  labelTo={(amount, account) => t("payAllTo", { amount: formatVnd(amount), account })}
                 />
               )}
               <ul className="divide-y divide-dashed divide-border text-sm">
-                {p.lines.map((l) => (
+                {p.lines.map((l) => {
+                  const bank = accountFor(accounts, l.bankAccountId);
+                  return (
                   <li key={l.participantId} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                     <Link href={`/${slug}/matches/${l.matchId}`} className="min-w-0 flex-1 truncate underline-offset-4 hover:underline">
                       <span className="font-numeric text-ink-soft">{format.dateTime(new Date(l.playedAt), { day: "2-digit", month: "2-digit" })}</span>{" "}
@@ -136,7 +138,8 @@ function PeopleList({
                       <VietQrSheet bank={bank} amount={l.amount} note={transferNote(p.name, dayMonthInZone(l.playedAt))} title={t("qrTitle", { name: p.name })} />
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           </details>

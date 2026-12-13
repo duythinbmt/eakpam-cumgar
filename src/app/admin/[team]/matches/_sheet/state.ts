@@ -39,6 +39,8 @@ export type SheetState = {
   order: string[]; // attendance order of present keys
   /** Lineup attached to the match on save (set by "fill in from a line-up"). */
   lineupId?: string | null;
+  /** Receiving account; "" (or missing in old drafts) = the team's default. */
+  bankAccountId?: string;
 };
 
 export type LineupPerson = { key: string; playerId: string | null; guestName: string | null };
@@ -205,6 +207,7 @@ export function toPayload(state: SheetState): MatchSheetInput {
     note: state.note,
     mvpKey: state.mvpKey,
     lineupId: state.lineupId ?? null,
+    bankAccountId: state.bankAccountId ?? "",
     participants: presentRows(state).map((r) => ({
       key: r.key,
       id: r.id,
@@ -221,7 +224,7 @@ export function toPayload(state: SheetState): MatchSheetInput {
 export type DraftEnvelope = { savedAt: number; state: SheetState };
 
 export function emptySheet(
-  defaults: { fieldType: 5 | 7 | 11; kitId: string; roundingStep: 1 | 1000 | 5000 | 10000 },
+  defaults: { fieldType: 5 | 7 | 11; kitId: string; roundingStep: 1 | 1000 | 5000 | 10000; bankAccountId?: string },
   playedAt: string,
 ): SheetState {
   return {
@@ -246,6 +249,7 @@ export function emptySheet(
     rows: {},
     order: [],
     lineupId: null,
+    bankAccountId: defaults.bankAccountId ?? "",
   };
 }
 
@@ -279,6 +283,7 @@ type DbMatch = {
   rounding_step: number;
   note: string | null;
   mvp_participant_id: string | null;
+  bank_account_id?: string | null;
   match_participants: DbParticipant[];
   lineups?: { id: string } | null;
 };
@@ -331,5 +336,6 @@ export function sheetFromMatch(m: DbMatch): SheetState {
     rows,
     order,
     lineupId: m.lineups?.id ?? null,
+    bankAccountId: m.bank_account_id ?? "",
   };
 }

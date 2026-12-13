@@ -78,6 +78,48 @@ export type Database = {
           },
         ];
       };
+      bank_accounts: {
+        Row: {
+          account_name: string | null;
+          account_no: string;
+          bin: string;
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          label: string | null;
+          team_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_name?: string | null;
+          account_no: string;
+          bin: string;
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          label?: string | null;
+          team_id: string;
+        };
+        Update: {
+          account_name?: string | null;
+          account_no?: string;
+          bin?: string;
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          label?: string | null;
+          team_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bank_accounts_team_id_fkey";
+            columns: ["team_id"];
+            isOneToOne: false;
+            referencedRelation: "teams";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       kits: {
         Row: {
           created_at: string | null;
@@ -323,6 +365,7 @@ export type Database = {
           goals_against: number;
           goals_for: number;
           id: string;
+          bank_account_id: string | null;
           kit_id: string | null;
           mvp_participant_id: string | null;
           note: string | null;
@@ -349,6 +392,7 @@ export type Database = {
           goals_against?: number;
           goals_for?: number;
           id?: string;
+          bank_account_id?: string | null;
           kit_id?: string | null;
           mvp_participant_id?: string | null;
           note?: string | null;
@@ -374,6 +418,7 @@ export type Database = {
           goals_against?: number;
           goals_for?: number;
           id?: string;
+          bank_account_id?: string | null;
           kit_id?: string | null;
           mvp_participant_id?: string | null;
           note?: string | null;
@@ -392,6 +437,13 @@ export type Database = {
           venue?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "matches_bank_account_fk";
+            columns: ["bank_account_id", "team_id"];
+            isOneToOne: false;
+            referencedRelation: "bank_accounts";
+            referencedColumns: ["id", "team_id"];
+          },
           {
             foreignKeyName: "matches_kit_id_fkey";
             columns: ["kit_id"];
@@ -645,6 +697,7 @@ export type Database = {
         Returns: Json;
       };
       save_match_sheet: { Args: { p: Json }; Returns: string };
+      set_default_bank_account: { Args: { p_account: string }; Returns: undefined };
       set_payment: {
         Args: { p_note?: string; p_paid: boolean; p_participant: string };
         Returns: undefined;

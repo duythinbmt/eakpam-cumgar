@@ -43,6 +43,7 @@ export const matchSheetSchema = z
     note: text(500),
     mvpKey: z.string().nullable(),
     lineupId: z.uuid().nullable().optional(),
+    bankAccountId: optionalUuid.optional(), // "" = the team's default account
     participants: z.array(participantSchema).min(1, "noParticipants").max(60, "tooMany"),
   })
   .refine(

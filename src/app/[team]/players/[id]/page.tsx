@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { VietQrSheet } from "@/components/billing/vietqr-sheet";
+import { PayAllButtons } from "@/components/billing/pay-all-buttons";
 import { CoffeeBean } from "@/components/brand/coffee-bean";
 import { PaidStamp } from "@/components/brand/paid-stamp";
 import { OriginCard } from "@/components/player/origin-card";
@@ -24,7 +24,6 @@ import { tallyBadge } from "@/lib/stats";
 import { teamKit } from "@/lib/team-kit";
 import { getTeamBySlug } from "@/lib/teams";
 import { cn } from "@/lib/utils";
-import { canUseVietQr, transferNote } from "@/lib/vietqr";
 
 const TZ = "Asia/Ho_Chi_Minh";
 const dayOf = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
@@ -72,7 +71,6 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
     period.kind === "year" ? yearOf(m.playedAt) === period.year : period.kind === "season" ? m.seasonId === period.seasonId : true,
   );
   const finance = billing.people.find((p) => p.playerId === id);
-  const bank = { bin: team.bank.bin ?? "", accountNo: team.bank.accountNo ?? "", accountName: team.bank.accountName };
   const best = tallyBadge(stats.max_goals_in_match);
 
   const tiles: { label: string; value: string; accent?: boolean }[] = [
@@ -255,15 +253,15 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
                     <dd className="font-numeric text-xl font-extrabold text-bazan">{formatVnd(finance.outstanding)}</dd>
                   </div>
                 </dl>
-                {finance.outstanding > 0 && canUseVietQr(bank) && (
-                  <VietQrSheet
-                    bank={bank}
-                    amount={finance.outstanding}
-                    note={transferNote(`${name} tra het`)}
+                {finance.outstanding > 0 && (
+                  <PayAllButtons
+                    accounts={team.bankAccounts}
+                    lines={finance.lines}
+                    name={name}
                     title={t("payAllTitle", { name })}
-                    label={t("payAll", { amount: formatVnd(finance.outstanding) })}
+                    label={(amount) => t("payAll", { amount: formatVnd(amount) })}
+                    labelTo={(amount, account) => t("payAllTo", { amount: formatVnd(amount), account })}
                     size="lg"
-                    className="w-full"
                   />
                 )}
                 <ul className="divide-y divide-dashed divide-border text-sm">

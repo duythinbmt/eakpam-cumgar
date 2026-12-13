@@ -47,6 +47,7 @@ export async function saveMatchSheet(teamSlug: string, input: unknown): Promise<
     note: m.note || null,
     status: "final",
     lineup_id: m.lineupId ?? null,
+    bank_account_id: m.bankAccountId || null,
     participants: m.participants.map((p) => ({
       id: p.id,
       player_id: p.playerId,
