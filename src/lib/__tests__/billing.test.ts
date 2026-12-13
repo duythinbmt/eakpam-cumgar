@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { halfShare, splitCost } from "@/lib/billing";
+import { SHARE_OPTIONS, splitCost } from "@/lib/billing";
 
 const people = (n: number, overrides: Record<number, number | null> = {}) =>
   Array.from({ length: n }, (_, i) => ({ id: `p${i}`, override: overrides[i] ?? null }));
@@ -90,10 +90,56 @@ describe("splitCost", () => {
   });
 });
 
-describe("halfShare", () => {
-  it("is half of the share, rounded up to the step", () => {
-    expect(halfShare(97_000, 1000)).toBe(49_000);
-    expect(halfShare(100_000, 5000)).toBe(50_000);
-    expect(halfShare(0, 1000)).toBe(0);
+describe("splitCost with partial shares", () => {
+  it("someone at 50% pays exactly half the full share", () => {
+    // 9 full + 1 half = 9.5 shares: 1.000.000 / 9,5 = 105.263 -> 106.000; half = 53.000.
+    const r = splitCost({
+      total: 1_000_000,
+      step: 1000,
+      people: [...people(9), { id: "half", share: 50 }],
+    });
+    expect(r.perPerson).toBe(106_000);
+    expect(r.amounts.half).toBe(53_000);
+    expect(r.amounts.p0).toBe(106_000);
+    expect(r.collected).toBe(1_007_000);
+    expect(r.splitCount).toBe(10);
+  });
+
+  it("75% and 80% are rounded up to the step", () => {
+    // 4 full + 75% + 80% = 5,55 shares: 600.000 / 5,55 = 108.108 -> 109.000.
+    const r = splitCost({
+      total: 600_000,
+      step: 1000,
+      people: [...people(4), { id: "a", share: 75 }, { id: "b", share: 80 }],
+    });
+    expect(r.perPerson).toBe(109_000);
+    expect(r.amounts.a).toBe(82_000); // 81.750 -> 82.000
+    expect(r.amounts.b).toBe(88_000); // 87.200 -> 88.000
+    expect(r.surplus).toBe(r.collected - 600_000);
+    expect(r.surplus).toBeGreaterThanOrEqual(0);
+  });
+
+  it("an exact split stays exact", () => {
+    // 2 full + 1 half = 2,5 shares: 500.000 / 2,5 = 200.000.
+    const r = splitCost({ total: 500_000, step: 1000, people: [...people(2), { id: "h", share: 50 }] });
+    expect(r.perPerson).toBe(200_000);
+    expect(r.amounts.h).toBe(100_000);
+    expect(r.surplus).toBe(0);
+  });
+
+  it("a fixed amount wins over a share", () => {
+    const r = splitCost({ total: 300_000, step: 1000, people: [...people(2), { id: "x", share: 50, override: 0 }] });
+    expect(r.amounts.x).toBe(0);
+    expect(r.perPerson).toBe(150_000);
+  });
+
+  it("treats out-of-range shares as a full share", () => {
+    const r = splitCost({ total: 300_000, step: 1000, people: [...people(2), { id: "x", share: 0 }, { id: "y", share: 250 }] });
+    expect(r.amounts.x).toBe(75_000);
+    expect(r.amounts.y).toBe(75_000);
+  });
+
+  it("offers 50, 75 and 80 percent", () => {
+    expect(SHARE_OPTIONS).toEqual([50, 75, 80]);
   });
 });

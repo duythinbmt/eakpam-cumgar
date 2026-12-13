@@ -11,6 +11,8 @@ export type Row = {
   side: Side | null;
   goals: number;
   override: number | null;
+  /** Percent of a full share (50/75/80); null or missing (old drafts) = full share. */
+  sharePct?: number | null;
   isPaid: boolean;
 };
 
@@ -66,7 +68,7 @@ export type Action =
     };
 
 function newRow(key: string, playerId: string | null, guestName = ""): Row {
-  return { key, id: null, playerId, guestName, side: null, goals: 0, override: null, isPaid: false };
+  return { key, id: null, playerId, guestName, side: null, goals: 0, override: null, sharePct: null, isPaid: false };
 }
 
 function withoutKey(state: SheetState, key: string): SheetState {
@@ -170,7 +172,7 @@ export function computeSplit(state: SheetState) {
   return splitCost({
     total: state.totalCost,
     step: state.roundingStep,
-    people: presentRows(state).map((r) => ({ id: r.key, override: r.override })),
+    people: presentRows(state).map((r) => ({ id: r.key, override: r.override, share: r.sharePct })),
   });
 }
 
@@ -216,6 +218,7 @@ export function toPayload(state: SheetState): MatchSheetInput {
       side: state.type === "internal" ? (r.side ?? "A") : null,
       goals: r.goals,
       override: r.override,
+      sharePct: r.override === null ? (r.sharePct ?? null) : null,
       isPaid: r.isPaid,
     })),
   };
@@ -261,6 +264,7 @@ type DbParticipant = {
   goals: number;
   amount_due: number;
   amount_overridden: boolean;
+  share_pct?: number | null;
   is_paid: boolean;
 };
 
@@ -303,6 +307,7 @@ export function sheetFromMatch(m: DbMatch): SheetState {
       side: p.side === "A" || p.side === "B" ? p.side : null,
       goals: p.goals,
       override: p.amount_overridden ? p.amount_due : null,
+      sharePct: p.amount_overridden ? null : (p.share_pct ?? null),
       isPaid: p.is_paid,
     };
     order.push(key);

@@ -18,6 +18,8 @@ export const participantSchema = z
     side: z.enum(["A", "B"]).nullable(),
     goals: count(30),
     override: money.nullable(),
+    /** Percent of a full share (50/75/80); null or missing = full share. */
+    sharePct: z.number().int().min(1, "outOfRange").max(99, "outOfRange").nullable().optional(),
     isPaid: z.boolean(),
   })
   .refine((p) => p.playerId !== null || p.guestName !== "", { message: "guestNameRequired", path: ["guestName"] });

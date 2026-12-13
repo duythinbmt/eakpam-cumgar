@@ -511,7 +511,8 @@
     "bankAccount": "Tài khoản nhận tiền",
     "bankAccountDefault": "Tài khoản mặc định của đội",
     "bankAccountIsDefault": "mặc định",
-    "bankAccountHint": "Mã QR và ảnh thu tiền của trận này sẽ dùng tài khoản này."
+    "bankAccountHint": "Mã QR và ảnh thu tiền của trận này sẽ dùng tài khoản này.",
+    "shareFor": "{name} đóng {pct}% mức chung"
   },
   "report": {
     "guest": "khách",

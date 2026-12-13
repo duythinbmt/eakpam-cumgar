@@ -298,6 +298,7 @@ export type Database = {
           paid_at: string | null;
           payment_note: string | null;
           player_id: string | null;
+          share_pct: number | null;
           side: string | null;
           team_id: string;
         };
@@ -314,6 +315,7 @@ export type Database = {
           paid_at?: string | null;
           payment_note?: string | null;
           player_id?: string | null;
+          share_pct?: number | null;
           side?: string | null;
           team_id: string;
         };
@@ -329,6 +331,7 @@ export type Database = {
           paid_at?: string | null;
           payment_note?: string | null;
           player_id?: string | null;
+          share_pct?: number | null;
           side?: string | null;
           team_id?: string;
         };

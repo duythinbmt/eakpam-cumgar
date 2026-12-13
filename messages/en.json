@@ -511,7 +511,8 @@
     "bankAccount": "Receiving account",
     "bankAccountDefault": "Team's default account",
     "bankAccountIsDefault": "default",
-    "bankAccountHint": "This match's QR codes and dues image use this account."
+    "bankAccountHint": "This match's QR codes and dues image use this account.",
+    "shareFor": "{name} pays {pct}% of a full share"
   },
   "report": {
     "guest": "guest",
