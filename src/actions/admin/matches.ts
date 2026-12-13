@@ -23,7 +23,7 @@ export async function saveMatchSheet(teamSlug: string, input: unknown): Promise<
   const split = splitCost({
     total: m.totalCost,
     step: m.roundingStep,
-    people: m.participants.map((p) => ({ id: p.key, override: p.override })),
+    people: m.participants.map((p) => ({ id: p.key, override: p.override, share: p.sharePct })),
   });
 
   const payload = {
@@ -47,6 +47,7 @@ export async function saveMatchSheet(teamSlug: string, input: unknown): Promise<
     note: m.note || null,
     status: "final",
     lineup_id: m.lineupId ?? null,
+    bank_account_id: m.bankAccountId || null,
     participants: m.participants.map((p) => ({
       id: p.id,
       player_id: p.playerId,
@@ -55,6 +56,7 @@ export async function saveMatchSheet(teamSlug: string, input: unknown): Promise<
       goals: p.goals,
       amount_due: split.amounts[p.key] ?? 0,
       amount_overridden: p.override !== null,
+      share_pct: p.override === null ? (p.sharePct ?? null) : null,
       is_paid: p.isPaid,
       is_mvp: m.mvpKey === p.key,
     })),

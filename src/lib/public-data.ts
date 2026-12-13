@@ -105,7 +105,7 @@ export async function getPinnedAnnouncements(teamId: string) {
   return data;
 }
 
-export async function getLastMatch(teamId: string) {
+export async function getRecentMatches(teamId: string, limit = 5) {
   "use cache";
   cacheTag(tags.matches(teamId));
   cacheLife("hours");
@@ -116,10 +116,9 @@ export async function getLastMatch(teamId: string) {
     .eq("team_id", teamId)
     .eq("status", "final")
     .order("played_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error(`Failed to load last match: ${error.message}`);
-  return data;
+    .limit(limit);
+  if (error) throw new Error(`Failed to load recent matches: ${error.message}`);
+  return data ?? [];
 }
 
 /** Current year in the team's time zone, refreshed daily (used for ages). */
@@ -142,7 +141,7 @@ export async function getPublicMatch(teamId: string, matchId: string) {
   const { data, error } = await createPublicClient()
     .from("matches")
     .select(
-      "id, played_at, type, opponent_name, side_a_name, side_b_name, venue, field_type, goals_for, goals_against, opponent_own_goals, total_cost, cost_breakdown, mvp_participant_id, note, kits(name, primary_color, secondary_color, number_color, pattern), match_participants!match_participants_match_id_fkey(id, player_id, guest_name, side, goals, amount_due, is_paid, jersey_number, players(full_name, display_name, jersey_number))",
+      "id, played_at, type, opponent_name, side_a_name, side_b_name, venue, field_type, goals_for, goals_against, opponent_own_goals, total_cost, cost_breakdown, mvp_participant_id, note, bank_account_id, kits(name, primary_color, secondary_color, number_color, pattern), match_participants!match_participants_match_id_fkey(id, player_id, guest_name, side, goals, amount_due, is_paid, jersey_number, players(full_name, display_name, jersey_number))",
     )
     .eq("team_id", teamId)
     .eq("id", matchId)
@@ -194,6 +193,8 @@ export type BillingLine = {
   internal: boolean;
   amount: number;
   isPaid: boolean;
+  /** The match's receiving account (null = team default). */
+  bankAccountId: string | null;
 };
 
 export type BillingPerson = {
@@ -220,7 +221,7 @@ export async function getBilling(teamId: string) {
     supabase.rpc("team_billing", { p_team: teamId }),
     supabase
       .from("match_participants")
-      .select("id, player_id, guest_name, amount_due, is_paid, matches!match_participants_match_id_fkey!inner(id, played_at, type, opponent_name, side_a_name, side_b_name, status)")
+      .select("id, player_id, guest_name, amount_due, is_paid, matches!match_participants_match_id_fkey!inner(id, played_at, type, opponent_name, side_a_name, side_b_name, status, bank_account_id)")
       .eq("team_id", teamId)
       .eq("matches.status", "final"),
   ]);
@@ -244,6 +245,7 @@ export async function getBilling(teamId: string) {
       internal: m.type === "internal",
       amount: l.amount_due,
       isPaid: l.is_paid,
+      bankAccountId: m.bank_account_id,
     });
     byKey.set(key, list);
   }

@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
-import { halfShare } from "@/lib/billing";
+import { SHARE_OPTIONS } from "@/lib/billing";
 import type { SheetContext, SheetLineup } from "@/lib/match-sheet-data";
 import { formatVnd } from "@/lib/money";
 import { MATCH_TYPES } from "@/lib/schemas/match";
@@ -638,6 +638,27 @@ export function MatchSheet({
             </Button>
           </div>
 
+          {context.bankAccounts.length > 0 && (
+            <div className="space-y-1.5">
+              <label htmlFor="bank-account" className="text-sm font-semibold">
+                {t("bankAccount")}
+              </label>
+              <NativeSelect
+                id="bank-account"
+                value={state.bankAccountId ?? ""}
+                onChange={(e) => dispatch({ type: "set", patch: { bankAccountId: e.target.value } })}
+              >
+                {!context.bankAccounts.some((a) => a.id === state.bankAccountId) && <option value="">{t("bankAccountDefault")}</option>}
+                {context.bankAccounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.isDefault ? `${a.label} (${t("bankAccountIsDefault")})` : a.label}
+                  </option>
+                ))}
+              </NativeSelect>
+              <p className="text-sm text-ink-soft">{t("bankAccountHint")}</p>
+            </div>
+          )}
+
           <Segmented
             name="rounding"
             label={t("rounding")}
@@ -692,7 +713,7 @@ export function MatchSheet({
                           label={t("amountFor", { name: nameOf(r.key) })}
                           value={amount}
                           autoFocus
-                          onChange={(v) => dispatch({ type: "row", key: r.key, patch: { override: v } })}
+                          onChange={(v) => dispatch({ type: "row", key: r.key, patch: { override: v, sharePct: null } })}
                           onDone={() => setEditingAmount(null)}
                         />
                       ) : (
@@ -703,28 +724,43 @@ export function MatchSheet({
                             aria-label={t("editAmount", { name: nameOf(r.key) })}
                             className={cn(
                               "h-11 min-w-28 rounded-xl border-2 px-3 text-left font-numeric text-lg font-bold",
-                              r.override !== null ? "border-daquy bg-daquy/15" : "border-input bg-background",
+                              r.override !== null || r.sharePct ? "border-daquy bg-daquy/15" : "border-input bg-background",
                             )}
                           >
                             {formatVnd(amount)}
                           </button>
-                          <Button type="button" variant="outline" size="sm" onClick={() => dispatch({ type: "row", key: r.key, patch: { override: 0 } })}>
-                            {t("free")}
-                          </Button>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant={r.override === 0 ? "default" : "outline"}
                             size="sm"
-                            onClick={() => dispatch({ type: "row", key: r.key, patch: { override: halfShare(split.perPerson, state.roundingStep) } })}
+                            aria-pressed={r.override === 0}
+                            onClick={() => dispatch({ type: "row", key: r.key, patch: { override: 0, sharePct: null } })}
                           >
-                            ½
+                            {t("free")}
                           </Button>
-                          {r.override !== null && (
+                          {/* Partial share: pays this percent of a full share (the split is recomputed). Tap again for a full share. */}
+                          {SHARE_OPTIONS.map((pct) => {
+                            const active = r.override === null && r.sharePct === pct;
+                            return (
+                              <Button
+                                key={pct}
+                                type="button"
+                                variant={active ? "default" : "outline"}
+                                size="sm"
+                                aria-pressed={active}
+                                aria-label={t("shareFor", { name: nameOf(r.key), pct })}
+                                onClick={() => dispatch({ type: "row", key: r.key, patch: { override: null, sharePct: active ? null : pct } })}
+                              >
+                                {pct}%
+                              </Button>
+                            );
+                          })}
+                          {(r.override !== null || !!r.sharePct) && (
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon-sm"
-                              onClick={() => dispatch({ type: "row", key: r.key, patch: { override: null } })}
+                              onClick={() => dispatch({ type: "row", key: r.key, patch: { override: null, sharePct: null } })}
                               aria-label={t("resetAmount", { name: nameOf(r.key) })}
                             >
                               <RotateCcw />

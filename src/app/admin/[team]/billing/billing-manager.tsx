@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import type { AdminBillingRow } from "@/lib/admin-data";
 import { formatVnd } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { DuesExport, type DuesExportMatch } from "./dues-export";
 
 const strip = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 
@@ -38,6 +39,17 @@ export function BillingManager({ teamSlug, rows }: { teamSlug: string; rows: Adm
   const chosen = visible.filter((r) => selected.has(r.id));
   const chosenTotal = chosen.reduce((s, r) => s + r.amount, 0);
   const unpaidTotal = rows.filter((r) => !r.isPaid).reduce((s, r) => s + r.amount, 0);
+  // Matches for the dues image, newest first (rows are already sorted by date).
+  const exportMatches = useMemo(() => {
+    const byId = new Map<string, DuesExportMatch>();
+    for (const r of rows) {
+      const m = byId.get(r.matchId) ?? { id: r.matchId, label: r.matchLabel, playedAt: r.playedAt, unpaid: 0, version: "" };
+      if (!r.isPaid && r.amount > 0) m.unpaid++;
+      if (r.isPaid) m.version += r.id.slice(0, 4);
+      byId.set(r.matchId, m);
+    }
+    return [...byId.values()];
+  }, [rows]);
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -66,6 +78,8 @@ export function BillingManager({ teamSlug, rows }: { teamSlug: string; rows: Adm
         <p className="label-caps text-ink-soft">{t("outstanding")}</p>
         <p className="font-numeric text-3xl font-extrabold text-bazan">{formatVnd(unpaidTotal)}</p>
       </div>
+
+      <DuesExport teamSlug={teamSlug} matches={exportMatches} />
 
       <Segmented
         name="filter"

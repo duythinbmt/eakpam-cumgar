@@ -187,7 +187,8 @@
     "noParticipants": "Chưa điểm danh ai.",
     "guestNameRequired": "Khách mời cần có tên.",
     "breakdownMismatch": "Tổng các khoản không khớp tổng tiền.",
-    "partialPayment": "Chỉ cập nhật được một phần. Tải lại trang rồi thử tiếp."
+    "partialPayment": "Chỉ cập nhật được một phần. Tải lại trang rồi thử tiếp.",
+    "defaultAccount": "Hãy đặt tài khoản khác làm mặc định trước khi xóa tài khoản này."
   },
   "adminNav": {
     "label": "Mục quản trị",
@@ -214,13 +215,6 @@
     "primaryColor": "Màu chính",
     "secondaryColor": "Màu phụ",
     "preview": "Xem trước",
-    "bankTitle": "Tài khoản nhận tiền (VietQR)",
-    "bankHint": "Hiển thị công khai để mọi người quét mã chuyển khoản tiền sân.",
-    "bank": "Ngân hàng",
-    "bankNone": "Chưa chọn",
-    "accountNo": "Số tài khoản",
-    "accountName": "Tên chủ tài khoản",
-    "accountNameHint": "Viết hoa, không dấu, đúng như trên app ngân hàng.",
     "defaultsTitle": "Mặc định khi nhập trận",
     "fieldType": "Loại sân",
     "fieldN": "Sân {n}",
@@ -241,6 +235,36 @@
     "changeLogo": "Đổi logo",
     "uploadLogo": "Tải logo lên",
     "removeLogo": "Gỡ logo"
+  },
+  "bankAccounts": {
+    "title": "Tài khoản nhận tiền (VietQR)",
+    "hint": "Hiển thị công khai để anh em quét mã chuyển khoản. Mỗi trận chọn một tài khoản; trận chưa chọn dùng tài khoản mặc định.",
+    "empty": "Chưa có tài khoản nào. Thêm một tài khoản để anh em quét mã chuyển khoản.",
+    "default": "Mặc định",
+    "makeDefault": "Đặt mặc định",
+    "defaultSet": "Đã đổi tài khoản mặc định.",
+    "defaultHint": "Muốn xóa tài khoản mặc định thì đặt tài khoản khác làm mặc định trước.",
+    "editLabel": "Sửa tài khoản {account}",
+    "removeLabel": "Xóa tài khoản {account}",
+    "removeTitle": "Xóa tài khoản này?",
+    "removeBody": "Các trận đang dùng tài khoản {account} sẽ chuyển sang tài khoản mặc định.",
+    "remove": "Xóa",
+    "removed": "Đã xóa tài khoản.",
+    "addTitle": "Thêm tài khoản",
+    "editTitle": "Sửa tài khoản",
+    "label": "Tên gợi nhớ",
+    "labelHint": "Không bắt buộc. Ví dụ: Thủ quỹ, Đội trưởng.",
+    "labelPlaceholder": "Thủ quỹ",
+    "bank": "Ngân hàng",
+    "bankNone": "Chọn ngân hàng",
+    "accountNo": "Số tài khoản",
+    "accountName": "Tên chủ tài khoản",
+    "accountNameHint": "Viết hoa, không dấu, đúng như trên app ngân hàng.",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "add": "Thêm tài khoản",
+    "added": "Đã thêm tài khoản.",
+    "updated": "Đã lưu tài khoản."
   },
   "admins": {
     "title": "Quản lý Admin",
@@ -352,6 +376,13 @@
     "pinned": "Thông báo ghim",
     "noAnnouncements": "Chưa có thông báo nào.",
     "lastMatch": "Trận gần nhất",
+    "recentMatchesTitle": "Các trận gần đây",
+    "earlierMatches": "Trước đó",
+    "result": {
+      "W": "Thắng",
+      "D": "Hòa",
+      "L": "Thua"
+    },
     "topScorers": "Top ghi bàn",
     "noScorers": "Chưa ai ghi bàn. Hạt cà phê đầu tiên đang chờ.",
     "viewSquad": "Xem đội hình ({count} người)",
@@ -476,7 +507,12 @@
     "saved": "Đã lưu! Voi ăn mừng.",
     "redirecting": "Đang mở báo cáo trận…",
     "offline": "Mất mạng nên chưa lưu được. Bản nháp vẫn được giữ trên máy, có mạng lại thì bấm lưu.",
-    "saveFailed": "Chưa lưu được. Bản nháp vẫn được giữ, thử lại nhé."
+    "saveFailed": "Chưa lưu được. Bản nháp vẫn được giữ, thử lại nhé.",
+    "bankAccount": "Tài khoản nhận tiền",
+    "bankAccountDefault": "Tài khoản mặc định của đội",
+    "bankAccountIsDefault": "mặc định",
+    "bankAccountHint": "Mã QR và ảnh thu tiền của trận này sẽ dùng tài khoản này.",
+    "shareFor": "{name} đóng {pct}% mức chung"
   },
   "report": {
     "guest": "khách",
@@ -582,7 +618,8 @@
     "qrTitle": "Chuyển tiền: {name}",
     "paid": "Đã đóng",
     "unpaid": "Chưa đóng",
-    "noBank": "Đội chưa cài tài khoản nhận tiền nên chưa có mã QR."
+    "noBank": "Đội chưa cài tài khoản nhận tiền nên chưa có mã QR.",
+    "payAllTo": "Trả {amount} vào {account}"
   },
   "adminBilling": {
     "title": "Công nợ",
@@ -610,7 +647,20 @@
     "bulkPaid": "Đã đóng",
     "bulkUnpaid": "Chưa đóng",
     "markedPaid": "Đã đánh dấu {count} khoản đã đóng.",
-    "markedUnpaid": "Đã chuyển {count} khoản về chưa đóng."
+    "markedUnpaid": "Đã chuyển {count} khoản về chưa đóng.",
+    "exportTitle": "Ảnh thu tiền",
+    "exportDescription": "Chọn trận, rồi gửi ảnh vào nhóm chat để anh em theo dõi. Ảnh luôn lấy tình trạng mới nhất.",
+    "exportMatch": "Trận",
+    "exportPreviewAlt": "Ảnh thu tiền trận {match}",
+    "exportCopy": "Sao chép ảnh",
+    "exportDownload": "Tải ảnh",
+    "exportShare": "Chia sẻ",
+    "exportCopied": "Đã chép ảnh. Dán vào nhóm chat là xong.",
+    "exportCopyFailed": "Trình duyệt không cho chép ảnh. Hãy dùng Tải ảnh.",
+    "exportFailed": "Không tạo được ảnh. Thử lại sau.",
+    "exportUnpaidCount": "{count} người chưa đóng",
+    "exportWorking": "Đang pha ảnh…",
+    "exportZoom": "Xem cỡ thật"
   },
   "period": {
     "label": "Khoảng thời gian",
@@ -705,7 +755,8 @@
     "payAll": "Trả hết {amount}",
     "payAllTitle": "Trả hết: {name}",
     "stampPaid": "Đã đóng",
-    "stampUnpaid": "Chưa đóng"
+    "stampUnpaid": "Chưa đóng",
+    "payAllTo": "Trả {amount} vào {account}"
   },
   "tactics": {
     "title": "Chiến thuật",
@@ -902,6 +953,21 @@
     "downloadedOnly": "Đã tải ảnh về máy.",
     "failed": "Không tạo được ảnh. Thử lại sau.",
     "ready": "Ảnh đã sẵn sàng"
+  },
+  "duesImage": {
+    "label": "THU TIỀN",
+    "transfer": "Chuyển khoản",
+    "perPerson": "Mỗi người",
+    "note": "Nội dung",
+    "noteValue": "Tên + {date}",
+    "noBank": "Liên hệ thủ quỹ để đóng tiền.",
+    "progress": "Đã đóng {paid}/{total} người",
+    "remaining": "Còn thiếu",
+    "allPaid": "Đủ cả rồi! Cảm ơn anh em",
+    "updated": "Cập nhật {time}",
+    "paid": "Đã đóng",
+    "unpaid": "Chưa đóng",
+    "exempt": "Miễn"
   },
   "og": {
     "fullTime": "KẾT QUẢ",

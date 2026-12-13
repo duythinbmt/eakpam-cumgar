@@ -13,7 +13,8 @@ listing) is fixed by migration `20261211133425_storage_no_anon_listing.sql`.
 
 | Table | RLS | anon read | authenticated write |
 |---|---|---|---|
-| teams | on | yes (`bank_*` is the receiving account, public on purpose) | insert/delete: platform admin; update: team admin |
+| teams | on | yes (`bank_*` is deprecated, see bank_accounts) | insert/delete: platform admin; update: team admin |
+| bank_accounts | on | yes (receiving accounts, public on purpose) | team admin of the row's `team_id` |
 | platform_admins | on | **no** (grant revoked) | none (SQL only) |
 | team_admins | on | **no** (grant revoked) | owners of that team (`is_team_owner`) |
 | seasons, players, kits, announcements | on | yes | team admin of the row's `team_id` |
@@ -127,4 +128,6 @@ Bucket `team-assets` (public URLs), paths `{team_id}/logo|kits|players/...`.
   `supabase start`.
 - The seed in the init migration contains the platform admin's email. The repo
   is private. If it is ever made public, move that seed out of the migration.
-- Bank account details (`teams.bank_*`) are public on purpose, for VietQR.
+- Bank account details (`bank_accounts`) are public on purpose, for VietQR.
+  `matches.bank_account_id` has a composite FK `(bank_account_id, team_id)`, so a
+  match can only point at an account of its own team.

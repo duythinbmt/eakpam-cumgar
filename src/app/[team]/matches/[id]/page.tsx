@@ -12,6 +12,7 @@ import { ThoCamBand } from "@/components/brand/tho-cam-band";
 import { ShareButton } from "@/components/share/share-button";
 import { BoardView } from "@/components/tactics/board-view";
 import { buttonVariants } from "@/components/ui/button";
+import { accountFor } from "@/lib/bank-accounts";
 import { matchResult } from "@/lib/match-result";
 import { getMatchLineup } from "@/lib/lineup-data";
 import { formatVnd } from "@/lib/money";
@@ -76,8 +77,9 @@ export default async function MatchReportPage({ params }: PageProps<"/[team]/mat
     }))
     .sort((a, b) => (a.number ?? 999) - (b.number ?? 999) || a.name.localeCompare(b.name));
   const mvp = people.find((p) => p.isMvp);
-  const bank = { bin: team.bank.bin ?? "", accountNo: team.bank.accountNo ?? "", accountName: team.bank.accountName };
-  const qrReady = canUseVietQr(bank);
+  // The account chosen for this match (or the team default).
+  const bank = accountFor(team.bankAccounts, match.bank_account_id);
+  const qrReady = bank !== null && canUseVietQr(bank);
   const dm = dayMonthInZone(match.played_at);
   const paidCount = people.filter((p) => p.is_paid).length;
 

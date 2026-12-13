@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { BANKS } from "@/lib/banks";
 import { FIELD_TYPES, ROUNDING_STEPS, type TeamSettings, type TeamSettingsInput, teamSettingsSchema } from "@/lib/schemas/team";
 
 
@@ -100,31 +99,6 @@ export function TeamSettingsForm({
             <TeamCrest name={name || "FC"} primary={primary} secondary={secondary} className="h-16" />
             <KitShirt primary={primary} secondary={secondary} numberColor={secondary} pattern="sash" number={10} className="w-24" />
           </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("bankTitle")}</CardTitle>
-          <CardDescription>{t("bankHint")}</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <Field id="bankBin" label={t("bank")} error={e("bankBin")} className="sm:col-span-2">
-            <NativeSelect {...fieldA11y("bankBin", e("bankBin"))} {...register("bankBin")}>
-              <option value="">{t("bankNone")}</option>
-              {BANKS.map((b) => (
-                <option key={b.bin} value={b.bin}>
-                  {b.name} ({b.code})
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field id="bankAccountNo" label={t("accountNo")} error={e("bankAccountNo")}>
-            <Input {...fieldA11y("bankAccountNo", e("bankAccountNo"))} {...register("bankAccountNo")} inputMode="numeric" autoComplete="off" />
-          </Field>
-          <Field id="bankAccountName" label={t("accountName")} hint={t("accountNameHint")} error={e("bankAccountName")}>
-            <Input {...fieldA11y("bankAccountName", e("bankAccountName"))} {...register("bankAccountName")} className="uppercase" autoComplete="off" />
-          </Field>
         </CardContent>
       </Card>
 

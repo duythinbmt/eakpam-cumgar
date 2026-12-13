@@ -117,4 +117,43 @@ describe("match sheet reducer", () => {
     expect(s.mvpKey).toBe("guest:mp2");
     expect(s.breakdown).toBeNull();
   });
+
+  it("keeps a partial share when editing and splits by it", () => {
+    let s = reducer(base(), { type: "selectAll", playerIds: ["a", "b", "c"] });
+    s = reducer(s, { type: "set", patch: { totalCost: 500_000 } });
+    s = reducer(s, { type: "row", key: "c", patch: { sharePct: 50 } });
+    // 2 full + 1 half = 2,5 shares -> 200.000 / 100.000
+    expect(computeSplit(s).amounts).toEqual({ a: 200_000, b: 200_000, c: 100_000 });
+    expect(toPayload(s).participants.find((p) => p.key === "c")?.sharePct).toBe(50);
+
+    // A fixed amount replaces the share in the payload.
+    const fixed = reducer(s, { type: "row", key: "c", patch: { override: 0 } });
+    expect(toPayload(fixed).participants.find((p) => p.key === "c")?.sharePct).toBeNull();
+
+    const edited = sheetFromMatch({
+      id: "m1",
+      playedAtLocal: "2026-12-11T19:00",
+      type: "friendly",
+      opponent_name: null,
+      side_a_name: null,
+      side_b_name: null,
+      venue: null,
+      field_type: 7,
+      kit_id: null,
+      season_id: null,
+      goals_for: 0,
+      goals_against: 0,
+      opponent_own_goals: 0,
+      total_cost: 500_000,
+      cost_breakdown: {},
+      rounding_step: 1000,
+      note: null,
+      mvp_participant_id: null,
+      match_participants: [
+        { id: "mp1", player_id: "a", guest_name: null, side: null, goals: 0, amount_due: 200_000, amount_overridden: false, is_paid: false },
+        { id: "mp2", player_id: "b", guest_name: null, side: null, goals: 0, amount_due: 100_000, amount_overridden: false, share_pct: 50, is_paid: false },
+      ],
+    });
+    expect(edited.rows.b).toMatchObject({ override: null, sharePct: 50 });
+  });
 });

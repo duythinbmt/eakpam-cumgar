@@ -10,6 +10,19 @@ export async function getTeamSettings(teamId: string) {
   return data;
 }
 
+/** The team's receiving accounts, default first. */
+export async function listBankAccounts(teamId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bank_accounts")
+    .select("id, label, bin, account_no, account_name, is_default, created_at")
+    .eq("team_id", teamId)
+    .order("is_default", { ascending: false })
+    .order("created_at");
+  if (error) throw new Error(`Failed to load bank accounts: ${error.message}`);
+  return data.map((a) => ({ id: a.id, label: a.label, bin: a.bin, accountNo: a.account_no, accountName: a.account_name, isDefault: a.is_default }));
+}
+
 export async function listKits(teamId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase

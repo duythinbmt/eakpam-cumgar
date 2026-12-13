@@ -187,7 +187,8 @@
     "noParticipants": "No one has been marked present.",
     "guestNameRequired": "Guests need a name.",
     "breakdownMismatch": "The cost items don't add up to the total.",
-    "partialPayment": "Only some items were updated. Reload the page and try again."
+    "partialPayment": "Only some items were updated. Reload the page and try again.",
+    "defaultAccount": "Make another account the default before deleting this one."
   },
   "adminNav": {
     "label": "Admin sections",
@@ -214,13 +215,6 @@
     "primaryColor": "Primary colour",
     "secondaryColor": "Secondary colour",
     "preview": "Preview",
-    "bankTitle": "Payment account (VietQR)",
-    "bankHint": "Shown publicly so everyone can scan to pay their share.",
-    "bank": "Bank",
-    "bankNone": "Not set",
-    "accountNo": "Account number",
-    "accountName": "Account holder",
-    "accountNameHint": "Capital letters without accents, exactly as in the bank app.",
     "defaultsTitle": "Match sheet defaults",
     "fieldType": "Pitch size",
     "fieldN": "{n}-a-side",
@@ -241,6 +235,36 @@
     "changeLogo": "Change logo",
     "uploadLogo": "Upload logo",
     "removeLogo": "Remove logo"
+  },
+  "bankAccounts": {
+    "title": "Receiving accounts (VietQR)",
+    "hint": "Shown publicly so players can scan and pay. Each match picks one; matches without one use the default.",
+    "empty": "No accounts yet. Add one so players can scan and pay.",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "defaultSet": "Default account changed.",
+    "defaultHint": "To delete the default account, make another one the default first.",
+    "editLabel": "Edit account {account}",
+    "removeLabel": "Delete account {account}",
+    "removeTitle": "Delete this account?",
+    "removeBody": "Matches using account {account} will switch to the default account.",
+    "remove": "Delete",
+    "removed": "Account deleted.",
+    "addTitle": "Add an account",
+    "editTitle": "Edit account",
+    "label": "Nickname",
+    "labelHint": "Optional. For example: Treasurer, Captain.",
+    "labelPlaceholder": "Treasurer",
+    "bank": "Bank",
+    "bankNone": "Choose a bank",
+    "accountNo": "Account number",
+    "accountName": "Account holder",
+    "accountNameHint": "Capitals, no accents, exactly as in the banking app.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "add": "Add account",
+    "added": "Account added.",
+    "updated": "Account saved."
   },
   "admins": {
     "title": "Admins",
@@ -352,6 +376,13 @@
     "pinned": "Pinned notices",
     "noAnnouncements": "No notices yet.",
     "lastMatch": "Latest match",
+    "recentMatchesTitle": "Recent matches",
+    "earlierMatches": "Earlier",
+    "result": {
+      "W": "Win",
+      "D": "Draw",
+      "L": "Loss"
+    },
     "topScorers": "Top scorers",
     "noScorers": "Nobody has scored yet. The first coffee bean is waiting.",
     "viewSquad": "View squad ({count} players)",
@@ -476,7 +507,12 @@
     "saved": "Saved! The elephant is celebrating.",
     "redirecting": "Opening the match report…",
     "offline": "You're offline, so nothing was saved. The draft is kept on this phone; save again when you're back online.",
-    "saveFailed": "Couldn't save. The draft is kept, please try again."
+    "saveFailed": "Couldn't save. The draft is kept, please try again.",
+    "bankAccount": "Receiving account",
+    "bankAccountDefault": "Team's default account",
+    "bankAccountIsDefault": "default",
+    "bankAccountHint": "This match's QR codes and dues image use this account.",
+    "shareFor": "{name} pays {pct}% of a full share"
   },
   "report": {
     "guest": "guest",
@@ -582,7 +618,8 @@
     "qrTitle": "Pay: {name}",
     "paid": "Paid",
     "unpaid": "Unpaid",
-    "noBank": "The team hasn't set up a payment account yet, so there is no QR code."
+    "noBank": "The team hasn't set up a payment account yet, so there is no QR code.",
+    "payAllTo": "Pay {amount} to {account}"
   },
   "adminBilling": {
     "title": "Dues",
@@ -610,7 +647,20 @@
     "bulkPaid": "Mark paid",
     "bulkUnpaid": "Mark unpaid",
     "markedPaid": "Marked {count} as paid.",
-    "markedUnpaid": "Moved {count} back to unpaid."
+    "markedUnpaid": "Moved {count} back to unpaid.",
+    "exportTitle": "Dues image",
+    "exportDescription": "Pick a match, then post the image in the group chat so everyone can follow. It always shows the latest payments.",
+    "exportMatch": "Match",
+    "exportPreviewAlt": "Dues image for {match}",
+    "exportCopy": "Copy image",
+    "exportDownload": "Download",
+    "exportShare": "Share",
+    "exportCopied": "Image copied. Paste it into the group chat.",
+    "exportCopyFailed": "This browser cannot copy images. Use Download instead.",
+    "exportFailed": "Could not make the image. Try again later.",
+    "exportUnpaidCount": "{count} not paid",
+    "exportWorking": "Brewing the image…",
+    "exportZoom": "View full size"
   },
   "period": {
     "label": "Period",
@@ -705,7 +755,8 @@
     "payAll": "Pay all {amount}",
     "payAllTitle": "Pay all: {name}",
     "stampPaid": "Paid",
-    "stampUnpaid": "Unpaid"
+    "stampUnpaid": "Unpaid",
+    "payAllTo": "Pay {amount} to {account}"
   },
   "tactics": {
     "title": "Tactics",
@@ -902,6 +953,21 @@
     "downloadedOnly": "Image downloaded.",
     "failed": "Could not make the image. Try again later.",
     "ready": "Image ready"
+  },
+  "duesImage": {
+    "label": "DUES",
+    "transfer": "Bank transfer",
+    "perPerson": "Per person",
+    "note": "Reference",
+    "noteValue": "Name + {date}",
+    "noBank": "Ask the treasurer how to pay.",
+    "progress": "{paid}/{total} paid",
+    "remaining": "Still owed",
+    "allPaid": "All paid! Thanks, team",
+    "updated": "Updated {time}",
+    "paid": "Paid",
+    "unpaid": "Not paid",
+    "exempt": "Free"
   },
   "og": {
     "fullTime": "FULL TIME",
