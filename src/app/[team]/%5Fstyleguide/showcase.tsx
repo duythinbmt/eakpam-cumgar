@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BeanCounter } from "@/components/brand/bean-counter";
 import { DaQuyBurst } from "@/components/brand/daquy-burst";
+import { ElephantDribble } from "@/components/brand/elephant-dribble";
 import { ElephantMascot, type ElephantPose } from "@/components/brand/elephant-mascot";
 import { FootprintStepper } from "@/components/brand/footprint-stepper";
 import { KitShirt, type KitPattern } from "@/components/brand/kit-shirt";
@@ -253,6 +254,10 @@ export function Showcase({ referenceYear }: { referenceYear: number }) {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border-2 border-border bg-card">
             <Brewing label={t("brand.loading")} className="py-10" />
+          </div>
+          <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-border bg-card py-8">
+            <ElephantDribble className="w-44" />
+            <p className="dribble-dots font-display font-extrabold">{t("brand.dribbling")}</p>
           </div>
           <EmptyState message={t("states.emptyMatches")} />
           <EmptyState pose="celebrating" message={t("states.saved")} />

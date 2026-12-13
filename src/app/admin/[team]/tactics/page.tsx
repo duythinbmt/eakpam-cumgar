@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { buttonVariants } from "@/components/ui/button";
 import { requireTeamAdmin } from "@/lib/auth";
 import { getEditorContext, listLineupsForAdmin } from "@/lib/lineup-data";
@@ -13,7 +13,7 @@ import { LineupManager } from "./lineup-manager";
 
 export default function TacticsAdminPage({ params }: PageProps<"/admin/[team]/tactics">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <Tactics params={params} />
     </Suspense>
   );

@@ -265,6 +265,191 @@
   }
 }
 
+/*
+ * Elephant dribbling a ball (loading). One stride = 0.5s; every part shares it
+ * so the trunk taps the ball as the front leg lands. SVG parts rotate around
+ * their own box (transform-box: fill-box).
+ */
+.dribble-bob,
+.dribble-leg-a,
+.dribble-leg-b,
+.dribble-head,
+.dribble-ear,
+.dribble-tail,
+.dribble-ball,
+.dribble-spin,
+.dribble-ball-shadow,
+.dribble-dust {
+  transform-box: fill-box;
+  animation-duration: 0.5s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.dribble-bob {
+  animation-name: dribble-bob;
+  animation-duration: 0.25s;
+}
+.dribble-leg-a,
+.dribble-leg-b {
+  transform-origin: 50% 0;
+  animation-name: dribble-leg;
+}
+.dribble-leg-b {
+  animation-delay: -0.25s;
+}
+.dribble-head {
+  transform-origin: 85% 30%;
+  animation-name: dribble-head;
+}
+.dribble-ear {
+  transform-origin: 10% 20%;
+  animation-name: dribble-ear;
+}
+.dribble-tail {
+  transform-origin: 0 0;
+  animation-name: dribble-tail;
+}
+.dribble-ball {
+  animation-name: dribble-ball;
+}
+.dribble-spin {
+  transform-origin: 50% 50%;
+  animation-name: dribble-spin;
+  animation-timing-function: linear;
+}
+.dribble-ball-shadow {
+  transform-origin: 50% 50%;
+  animation-name: dribble-ball-shadow;
+}
+.dribble-ground {
+  animation: dribble-ground 0.5s linear infinite;
+}
+.dribble-dust {
+  transform-origin: 50% 50%;
+  animation-name: dribble-dust;
+  animation-duration: 0.6s;
+  animation-timing-function: ease-out;
+}
+.dribble-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: dribble-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes dribble-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes dribble-leg {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+@keyframes dribble-head {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes dribble-ear {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes dribble-tail {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes dribble-ball {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(-5px, -6px);
+  }
+  70% {
+    transform: translate(-2px, 0);
+  }
+}
+@keyframes dribble-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes dribble-ball-shadow {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+    opacity: 0.18;
+  }
+  35% {
+    transform: translateX(-5px) scale(0.6);
+    opacity: 0.08;
+  }
+}
+@keyframes dribble-ground {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes dribble-dust {
+  from {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translate(10px, -4px) scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes dribble-dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75% {
+    content: "...";
+  }
+}
+
+/*
+ * A screen with its own fixed bottom action bar (Save, bulk pay…) marks it
+ * data-action-bar; the admin bottom nav then steps aside so the two never stack.
+ */
+body:has([data-action-bar]) .admin-bottom-nav {
+  display: none;
+}
+
 /* Respect users who prefer less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

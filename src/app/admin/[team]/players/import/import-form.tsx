@@ -8,6 +8,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { importPlayers } from "@/actions/admin/players";
 import { useErrorText } from "@/components/admin/use-error-text";
+import { startNavigationLoader } from "@/components/layout/navigation-loader";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { parsePlayerRows } from "@/lib/import-players";
 import { MAX_IMPORT_ROWS } from "@/lib/schemas/player";
@@ -116,6 +117,7 @@ export function ImportForm({ teamSlug, today, takenNumbers }: { teamSlug: string
             const result = await importPlayers(teamSlug, rows.map((r) => r.input));
             if (result.ok) {
               toast.success(t("done", { count: result.data.count }));
+              startNavigationLoader();
               router.push(`/admin/${teamSlug}/players`);
             } else {
               toast.error(errorText(result.error));

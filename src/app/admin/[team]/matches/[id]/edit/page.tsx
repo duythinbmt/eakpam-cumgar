@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { requireTeamAdmin } from "@/lib/auth";
 import { getMatchForEdit, getSheetContext } from "@/lib/match-sheet-data";
 import { uuid } from "@/lib/schemas/common";
@@ -11,7 +11,7 @@ import { sheetFromMatch } from "../../_sheet/state";
 
 export default function EditMatchPage({ params }: PageProps<"/admin/[team]/matches/[id]/edit">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <EditMatch params={params} />
     </Suspense>
   );

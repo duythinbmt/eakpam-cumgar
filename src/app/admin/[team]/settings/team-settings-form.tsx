@@ -134,7 +134,8 @@ export function TeamSettingsForm({
         </CardContent>
       </Card>
 
-      <div className="sticky bottom-3 z-10 flex justify-end">
+      {/* Above the admin bottom bar (4rem) on mobile/tablet. */}
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 flex justify-end xl:bottom-3">
         <Button type="submit" size="lg" disabled={pending || !formState.isDirty} className="shadow-lg">
           <Save aria-hidden="true" />
           {pending ? t("saving") : t("save")}

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { attachLineup, deleteLineup, detachLineup, duplicateLineup } from "@/actions/admin/lineups";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { useErrorText } from "@/components/admin/use-error-text";
+import { startNavigationLoader } from "@/components/layout/navigation-loader";
 import { EmptyState } from "@/components/states/empty-state";
 import { BoardThumb } from "@/components/tactics/board-thumb";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -90,8 +91,10 @@ export function LineupManager({
             variant="outline"
             disabled={pending}
             onClick={() =>
-              run(() => duplicateLineup(teamSlug, l.id, t("copyName", { name: l.name }), l.isTemplate), t("duplicated"), (d) =>
-                router.push(`/admin/${teamSlug}/tactics/${d.id}`),
+              run(() => duplicateLineup(teamSlug, l.id, t("copyName", { name: l.name }), l.isTemplate), t("duplicated"), (d) => {
+                startNavigationLoader();
+                router.push(`/admin/${teamSlug}/tactics/${d.id}`);
+              },
               )
             }
           >

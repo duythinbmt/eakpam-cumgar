@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { getTeamSettings, listPlayersForAdmin } from "@/lib/admin-data";
 import { requireTeamAdmin } from "@/lib/auth";
 import { todayInTeamZone } from "@/lib/server-dates";
@@ -10,7 +10,7 @@ import { PlayersManager } from "./players-manager";
 
 export default function PlayersPage({ params }: PageProps<"/admin/[team]/players">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <Players params={params} />
     </Suspense>
   );

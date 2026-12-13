@@ -4,8 +4,9 @@ import { Barlow_Condensed, Be_Vietnam_Pro, Bricolage_Grotesque } from "next/font
 import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
 import { HtmlLang } from "@/components/layout/html-lang";
+import { NavigationLoader } from "@/components/layout/navigation-loader";
 import { ThemeProvider } from "@/components/layout/theme-provider";
-import { Brewing } from "@/components/states/brewing";
+import { DribblingView } from "@/components/states/dribbling";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
@@ -56,11 +57,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <ThemeProvider>
           {/* The locale comes from a cookie (request-time), so it streams in behind Suspense. */}
-          <Suspense fallback={<Brewing className="min-h-dvh" />}>
+          <Suspense fallback={<DribblingView label="Đang dẫn bóng tới" subLabel="Dribbling over" className="min-h-dvh" />}>
             <NextIntlClientProvider>
               <HtmlLang />
               {children}
               <Toaster position="top-center" />
+              {/* Reads the search params, so it needs its own (empty) boundary. */}
+              <Suspense fallback={null}>
+                <NavigationLoader />
+              </Suspense>
             </NextIntlClientProvider>
           </Suspense>
         </ThemeProvider>

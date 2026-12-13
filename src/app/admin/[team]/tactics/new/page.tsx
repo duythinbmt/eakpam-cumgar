@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { buttonVariants } from "@/components/ui/button";
 import { getTeamSettings } from "@/lib/admin-data";
 import { requireTeamAdmin } from "@/lib/auth";
@@ -15,7 +15,7 @@ import { EditorPage } from "../_board/editor-page";
 
 export default function NewLineupPage({ params }: PageProps<"/admin/[team]/tactics/new">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <NewLineup params={params} />
     </Suspense>
   );

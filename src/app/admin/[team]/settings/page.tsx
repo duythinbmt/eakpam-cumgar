@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { getTeamSettings, listAdmins, listBankAccounts, listKits } from "@/lib/admin-data";
 import { requireTeamAdmin } from "@/lib/auth";
 import { publicAssetUrl } from "@/lib/supabase/public";
@@ -12,7 +12,7 @@ import { TeamSettingsForm } from "./team-settings-form";
 
 export default function SettingsPage({ params }: PageProps<"/admin/[team]/settings">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <Settings params={params} />
     </Suspense>
   );

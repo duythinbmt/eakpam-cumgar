@@ -1,14 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { listAnnouncements } from "@/lib/admin-data";
 import { requireTeamAdmin } from "@/lib/auth";
 import { AnnouncementsManager } from "./announcements-manager";
 
 export default function AnnouncementsPage({ params }: PageProps<"/admin/[team]/announcements">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <Announcements params={params} />
     </Suspense>
   );

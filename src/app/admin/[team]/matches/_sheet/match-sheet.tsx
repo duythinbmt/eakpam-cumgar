@@ -12,6 +12,7 @@ import { BeanCounter } from "@/components/brand/bean-counter";
 import { DaQuyBurst } from "@/components/brand/daquy-burst";
 import { ElephantMascot } from "@/components/brand/elephant-mascot";
 import { FootprintStepper } from "@/components/brand/footprint-stepper";
+import { startNavigationLoader } from "@/components/layout/navigation-loader";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -170,7 +171,10 @@ export function MatchSheet({
         window.localStorage.removeItem(draftKey);
         setSavedId(result.data.id);
         setBurst((n) => n + 1);
-        setTimeout(() => router.push(`/${teamSlug}/matches/${result.data.id}`), 1600);
+        setTimeout(() => {
+          startNavigationLoader();
+          router.push(`/${teamSlug}/matches/${result.data.id}`);
+        }, 1600);
       } catch {
         // Network error: the draft stays in localStorage.
         toast.error(t(typeof navigator !== "undefined" && !navigator.onLine ? "offline" : "saveFailed"), { duration: 8000 });
@@ -798,7 +802,7 @@ export function MatchSheet({
       </Block>
 
       {/* Sticky bottom bar */}
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-espresso bg-card/95 backdrop-blur dark:border-crema/40">
+      <div data-action-bar className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-espresso bg-card/95 backdrop-blur dark:border-crema/40">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 py-3">
           <p className="min-w-0 flex-1 font-numeric text-lg font-bold leading-tight" aria-live="polite">
             {summary}

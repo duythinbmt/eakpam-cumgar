@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { getTeamSettings, listKitsForAdmin } from "@/lib/admin-data";
 import { requireTeamAdmin } from "@/lib/auth";
 import { publicAssetUrl } from "@/lib/supabase/public";
@@ -9,7 +9,7 @@ import { KitsManager } from "./kits-manager";
 
 export default function KitsAdminPage({ params }: PageProps<"/admin/[team]/kits">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <Kits params={params} />
     </Suspense>
   );

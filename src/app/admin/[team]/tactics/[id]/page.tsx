@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { Brewing } from "@/components/states/brewing";
+import { Dribbling } from "@/components/states/dribbling";
 import { buttonVariants } from "@/components/ui/button";
 import { requireTeamAdmin } from "@/lib/auth";
 import { getLineupForEdit } from "@/lib/lineup-data";
@@ -14,7 +14,7 @@ import { EditorPage } from "../_board/editor-page";
 
 export default function EditLineupPage({ params }: PageProps<"/admin/[team]/tactics/[id]">) {
   return (
-    <Suspense fallback={<Brewing />}>
+    <Suspense fallback={<Dribbling />}>
       <EditLineup params={params} />
     </Suspense>
   );

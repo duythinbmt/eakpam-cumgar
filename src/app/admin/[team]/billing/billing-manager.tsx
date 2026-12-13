@@ -160,7 +160,7 @@ export function BillingManager({ teamSlug, rows }: { teamSlug: string; rows: Adm
 
       {/* Bulk bar */}
       {chosen.length > 0 && (
-        <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-espresso bg-card/95 backdrop-blur dark:border-crema/40">
+        <div data-action-bar className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-espresso bg-card/95 backdrop-blur dark:border-crema/40">
           <div className="mx-auto max-w-3xl space-y-2 px-3 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-numeric text-lg font-bold">{t("selected", { count: chosen.length, total: formatVnd(chosenTotal) })}</p>

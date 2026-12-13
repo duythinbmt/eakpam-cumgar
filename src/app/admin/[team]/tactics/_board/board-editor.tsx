@@ -21,6 +21,7 @@ import { saveLineup } from "@/actions/admin/lineups";
 import { Segmented } from "@/components/admin/segmented";
 import { useErrorText } from "@/components/admin/use-error-text";
 import { KitShirt } from "@/components/brand/kit-shirt";
+import { startNavigationLoader } from "@/components/layout/navigation-loader";
 import { Pitch, SpotFace, spotClass, spotStyle } from "@/components/tactics/pitch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -257,8 +258,10 @@ export function BoardEditor({
         }
         setDirty(false);
         toast.success(t("saved"));
-        if (!initial.id) router.replace(`/admin/${teamSlug}/tactics/${result.data.id}`);
-        else router.refresh();
+        if (!initial.id) {
+          startNavigationLoader();
+          router.replace(`/admin/${teamSlug}/tactics/${result.data.id}`);
+        } else router.refresh();
       } catch {
         toast.error(errorText("unknown"));
       }
@@ -559,7 +562,7 @@ export function BoardEditor({
       </Dialog>
 
       {/* Save bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-background/95 backdrop-blur pb-safe">
+      <div data-action-bar className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-background/95 backdrop-blur pb-safe">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 py-2">
           <p className="min-w-0 flex-1 truncate text-sm">
             <span className="font-numeric font-bold">{t("formationLabel", { n: board.fieldType, formation: board.formation })}</span>
