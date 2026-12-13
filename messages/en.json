@@ -352,6 +352,13 @@
     "pinned": "Pinned notices",
     "noAnnouncements": "No notices yet.",
     "lastMatch": "Latest match",
+    "recentMatchesTitle": "Recent matches",
+    "earlierMatches": "Earlier",
+    "result": {
+      "W": "Win",
+      "D": "Draw",
+      "L": "Loss"
+    },
     "topScorers": "Top scorers",
     "noScorers": "Nobody has scored yet. The first coffee bean is waiting.",
     "viewSquad": "View squad ({count} players)",

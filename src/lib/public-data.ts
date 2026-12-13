@@ -105,7 +105,7 @@ export async function getPinnedAnnouncements(teamId: string) {
   return data;
 }
 
-export async function getLastMatch(teamId: string) {
+export async function getRecentMatches(teamId: string, limit = 5) {
   "use cache";
   cacheTag(tags.matches(teamId));
   cacheLife("hours");
@@ -116,10 +116,9 @@ export async function getLastMatch(teamId: string) {
     .eq("team_id", teamId)
     .eq("status", "final")
     .order("played_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error(`Failed to load last match: ${error.message}`);
-  return data;
+    .limit(limit);
+  if (error) throw new Error(`Failed to load recent matches: ${error.message}`);
+  return data ?? [];
 }
 
 /** Current year in the team's time zone, refreshed daily (used for ages). */

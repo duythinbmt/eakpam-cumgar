@@ -9,7 +9,7 @@ import { TeamCrest } from "@/components/layout/team-crest";
 import { EmptyState } from "@/components/states/empty-state";
 import { matchResult } from "@/lib/match-result";
 import { formatVnd } from "@/lib/money";
-import { getBilling, getLastMatch, getLeaderboard, getPinnedAnnouncements, getSeasons, getSquad, getTeamToday } from "@/lib/public-data";
+import { getBilling, getRecentMatches, getLeaderboard, getPinnedAnnouncements, getSeasons, getSquad, getTeamToday } from "@/lib/public-data";
 import { rankBy } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { getTeamBySlug } from "@/lib/teams";
@@ -20,10 +20,10 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
   const team = await getTeamBySlug(slug);
   if (!team) notFound();
 
-  const [squad, announcements, lastMatch, billing, seasons, today, t, format] = await Promise.all([
+  const [squad, announcements, recentMatches, billing, seasons, today, t, format] = await Promise.all([
     getSquad(team.id),
     getPinnedAnnouncements(team.id),
-    getLastMatch(team.id),
+    getRecentMatches(team.id, 5),
     getBilling(team.id),
     getSeasons(team.id),
     getTeamToday(),
@@ -35,6 +35,23 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
   const season = seasons.find((s) => today >= s.starts_on && (!s.ends_on || today <= s.ends_on));
   const board = await getLeaderboard(team.id, season ? { p_season: season.id } : {});
   const topScorers = rankBy(board, "goals").slice(0, 3);
+  const [lastMatch, ...earlierMatches] = recentMatches;
+  const matchTitle = (m: (typeof recentMatches)[number]) =>
+    m.type === "internal"
+      ? `${m.side_a_name ?? "A"} – ${m.side_b_name ?? "B"}`
+      : `${team.shortName || team.name} – ${m.opponent_name ?? "?"}`;
+  // Win = green, loss = red, draw = grey; internal matches have no result.
+  const RESULT_STYLE = {
+    W: { text: "text-green-600 dark:text-green-400", card: "border-green-600 bg-green-50 dark:border-green-500 dark:bg-green-950/40", badge: "bg-green-600 text-white" },
+    L: { text: "text-red-600 dark:text-red-400", card: "border-red-600 bg-red-50 dark:border-red-500 dark:bg-red-950/40", badge: "bg-red-600 text-white" },
+    D: { text: "text-zinc-500 dark:text-zinc-400", card: "border-zinc-400 bg-zinc-100 dark:border-zinc-500 dark:bg-zinc-800/40", badge: "bg-zinc-500 text-white" },
+  } as const;
+  const resultOf = (m: (typeof recentMatches)[number]) => matchResult(m.type, m.goals_for, m.goals_against);
+  const lastResult = lastMatch ? resultOf(lastMatch) : null;
+  const resultStyle = (m: (typeof recentMatches)[number]) => {
+    const r = resultOf(m);
+    return r ? RESULT_STYLE[r] : null;
+  };
 
   return (
     <div className="space-y-8">
@@ -96,41 +113,76 @@ export default async function TeamPage({ params }: PageProps<"/[team]">) {
             )}
           </section>
 
-          <section aria-labelledby="last-match" className="space-y-3">
-            <h2 id="last-match" className="flex items-center gap-2 font-display text-2xl font-extrabold">
+          <section aria-labelledby="recent-matches" className="space-y-3">
+            <h2 id="recent-matches" className="flex items-center gap-2 font-display text-2xl font-extrabold">
               <CalendarDays className="size-6 text-bazan" aria-hidden="true" />
-              {t("hub.lastMatch")}
+              {t("hub.recentMatchesTitle")}
             </h2>
             {lastMatch ? (
-              <Link
-                href={`/${team.slug}/matches/${lastMatch.id}`}
-                className="block overflow-hidden rounded-2xl border-2 border-espresso bg-card transition-transform hover:-translate-y-0.5 dark:border-crema/50"
-              >
-                <div className="flex items-center justify-between gap-4 p-5">
-                  <div className="min-w-0">
-                    <p className="label-caps text-ink-soft">
-                      {format.dateTime(new Date(lastMatch.played_at), { dateStyle: "medium" })}
-                    </p>
-                    <p className="mt-1 truncate font-display text-xl font-bold">
-                      {lastMatch.type === "internal"
-                        ? `${lastMatch.side_a_name ?? "A"} – ${lastMatch.side_b_name ?? "B"}`
-                        : `${team.shortName || team.name} – ${lastMatch.opponent_name ?? "?"}`}
-                    </p>
+              <>
+                <Link
+                  href={`/${team.slug}/matches/${lastMatch.id}`}
+                  className={cn(
+                    "block overflow-hidden rounded-2xl border-2 transition-transform hover:-translate-y-0.5",
+                    resultStyle(lastMatch)?.card ?? "border-espresso bg-card dark:border-crema/50",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-4 p-5">
+                    <div className="min-w-0">
+                      <p className="label-caps text-ink-soft">
+                        <span className="text-bazan">{t("hub.lastMatch")}</span>
+                        {" · "}
+                        {format.dateTime(new Date(lastMatch.played_at), { dateStyle: "medium" })}
+                      </p>
+                      <p className="mt-1 truncate font-display text-xl font-bold">{matchTitle(lastMatch)}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      {lastResult && (
+                        <span className={cn("rounded-lg px-2 py-1 text-sm font-bold", RESULT_STYLE[lastResult].badge)}>
+                          {t(`hub.result.${lastResult}`)}
+                        </span>
+                      )}
+                      <p className={cn("rounded-2xl px-3 font-numeric text-5xl font-extrabold", resultStyle(lastMatch)?.text)}>
+                      {lastMatch.goals_for}
+                      <span className="text-ink-soft">–</span>
+                      {lastMatch.goals_against}
+                      </p>
+                    </div>
                   </div>
-                  <p
-                    className={cn(
-                      "shrink-0 rounded-2xl px-3 font-numeric text-5xl font-extrabold",
-                      matchResult(lastMatch.type, lastMatch.goals_for, lastMatch.goals_against) === "W" && "text-ray",
-                      matchResult(lastMatch.type, lastMatch.goals_for, lastMatch.goals_against) === "L" && "text-bazan",
-                    )}
-                  >
-                    {lastMatch.goals_for}
-                    <span className="text-ink-soft">–</span>
-                    {lastMatch.goals_against}
-                  </p>
-                </div>
-                <p className="border-t-2 border-dashed border-border px-5 py-2 text-sm font-semibold text-bazan">{t("hub.viewReport")}</p>
-              </Link>
+                  <p className="border-t-2 border-dashed border-current/20 px-5 py-2 text-sm font-semibold text-bazan">{t("hub.viewReport")}</p>
+                </Link>
+
+                {earlierMatches.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <p className="label-caps text-ink-soft">{t("hub.earlierMatches")}</p>
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {earlierMatches.map((m) => (
+                        <li key={m.id}>
+                          <Link
+                            href={`/${team.slug}/matches/${m.id}`}
+                            className={cn(
+                              "flex items-center justify-between gap-3 rounded-xl border-2 border-l-8 px-3 py-2 transition-opacity hover:opacity-80",
+                              resultStyle(m)?.card ?? "border-border bg-card",
+                            )}
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs text-ink-soft">
+                                {format.dateTime(new Date(m.played_at), { dateStyle: "medium" })}
+                              </p>
+                              <p className="truncate text-sm font-semibold">{matchTitle(m)}</p>
+                            </div>
+                            <p className={cn("shrink-0 font-numeric text-2xl font-extrabold", resultStyle(m)?.text)}>
+                              {m.goals_for}
+                              <span className="text-ink-soft">–</span>
+                              {m.goals_against}
+                            </p>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
             ) : (
               <EmptyState message={t("states.emptyMatches")} />
             )}

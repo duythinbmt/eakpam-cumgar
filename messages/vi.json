@@ -352,6 +352,13 @@
     "pinned": "Thông báo ghim",
     "noAnnouncements": "Chưa có thông báo nào.",
     "lastMatch": "Trận gần nhất",
+    "recentMatchesTitle": "Các trận gần đây",
+    "earlierMatches": "Trước đó",
+    "result": {
+      "W": "Thắng",
+      "D": "Hòa",
+      "L": "Thua"
+    },
     "topScorers": "Top ghi bàn",
     "noScorers": "Chưa ai ghi bàn. Hạt cà phê đầu tiên đang chờ.",
     "viewSquad": "Xem đội hình ({count} người)",
