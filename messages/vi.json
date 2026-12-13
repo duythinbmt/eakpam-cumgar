@@ -617,7 +617,20 @@
     "bulkPaid": "Đã đóng",
     "bulkUnpaid": "Chưa đóng",
     "markedPaid": "Đã đánh dấu {count} khoản đã đóng.",
-    "markedUnpaid": "Đã chuyển {count} khoản về chưa đóng."
+    "markedUnpaid": "Đã chuyển {count} khoản về chưa đóng.",
+    "exportTitle": "Ảnh thu tiền",
+    "exportDescription": "Chọn trận, rồi gửi ảnh vào nhóm chat để anh em theo dõi. Ảnh luôn lấy tình trạng mới nhất.",
+    "exportMatch": "Trận",
+    "exportPreviewAlt": "Ảnh thu tiền trận {match}",
+    "exportCopy": "Sao chép ảnh",
+    "exportDownload": "Tải ảnh",
+    "exportShare": "Chia sẻ",
+    "exportCopied": "Đã chép ảnh. Dán vào nhóm chat là xong.",
+    "exportCopyFailed": "Trình duyệt không cho chép ảnh. Hãy dùng Tải ảnh.",
+    "exportFailed": "Không tạo được ảnh. Thử lại sau.",
+    "exportUnpaidCount": "{count} người chưa đóng",
+    "exportWorking": "Đang pha ảnh…",
+    "exportZoom": "Xem cỡ thật"
   },
   "period": {
     "label": "Khoảng thời gian",
@@ -909,6 +922,21 @@
     "downloadedOnly": "Đã tải ảnh về máy.",
     "failed": "Không tạo được ảnh. Thử lại sau.",
     "ready": "Ảnh đã sẵn sàng"
+  },
+  "duesImage": {
+    "label": "THU TIỀN",
+    "transfer": "Chuyển khoản",
+    "perPerson": "Mỗi người",
+    "note": "Nội dung",
+    "noteValue": "Tên + {date}",
+    "noBank": "Liên hệ thủ quỹ để đóng tiền.",
+    "progress": "Đã đóng {paid}/{total} người",
+    "remaining": "Còn thiếu",
+    "allPaid": "Đủ cả rồi! Cảm ơn anh em",
+    "updated": "Cập nhật {time}",
+    "paid": "Đã đóng",
+    "unpaid": "Chưa đóng",
+    "exempt": "Miễn"
   },
   "og": {
     "fullTime": "KẾT QUẢ",

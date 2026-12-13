@@ -20,12 +20,35 @@ export const NUM = "Barlow Condensed";
 export type OgLocale = "vi" | "en";
 export const ogLocale = (value: string | null): OgLocale => (value === "en" ? "en" : "vi");
 
-export function ogResponse(element: React.ReactElement, filename: string) {
-  return new ImageResponse(element, {
-    ...OG_SIZE,
+export function ogResponse(
+  element: React.ReactElement,
+  filename: string,
+  {
+    height = OG_SIZE.height,
+    scale = 1,
+    cacheControl = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+  }: {
+    height?: number;
+    /** Render the 1080-wide layout this many times larger (sharper text in chat apps). */
+    scale?: number;
+    cacheControl?: string;
+  } = {},
+) {
+  const width = OG_SIZE.width;
+  const body =
+    scale === 1 ? (
+      element
+    ) : (
+      <div style={{ display: "flex", width: width * scale, height: height * scale }}>
+        <div style={{ display: "flex", width, height, flexShrink: 0, transform: `scale(${scale})`, transformOrigin: "top left" }}>{element}</div>
+      </div>
+    );
+  return new ImageResponse(body, {
+    width: width * scale,
+    height: height * scale,
     fonts: OG_FONTS,
     headers: {
-      "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": cacheControl,
       "Content-Disposition": `inline; filename="${filename}.png"`,
     },
   });
@@ -36,14 +59,15 @@ export function ogResponse(element: React.ReactElement, filename: string) {
  * card. Satori detects WebP but cannot draw it, and uploads are WebP, so
  * everything is converted with sharp (and shrunk to at most `max` px).
  */
-export async function imageDataUri(url: string | null, max = 512): Promise<string | null> {
+export async function imageDataUri(url: string | null, max = 512, density?: number): Promise<string | null> {
   "use cache";
   cacheLife("hours");
   if (!url) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
     if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("image/")) return null;
-    const png = await sharp(Buffer.from(await res.arrayBuffer()))
+    // density: render SVGs (e.g. a VietQR code) sharp instead of at 72 dpi.
+    const png = await sharp(Buffer.from(await res.arrayBuffer()), density ? { density } : {})
       .resize(max, max, { fit: "inside", withoutEnlargement: true })
       .png()
       .toBuffer();

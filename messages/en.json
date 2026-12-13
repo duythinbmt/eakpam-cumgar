@@ -617,7 +617,20 @@
     "bulkPaid": "Mark paid",
     "bulkUnpaid": "Mark unpaid",
     "markedPaid": "Marked {count} as paid.",
-    "markedUnpaid": "Moved {count} back to unpaid."
+    "markedUnpaid": "Moved {count} back to unpaid.",
+    "exportTitle": "Dues image",
+    "exportDescription": "Pick a match, then post the image in the group chat so everyone can follow. It always shows the latest payments.",
+    "exportMatch": "Match",
+    "exportPreviewAlt": "Dues image for {match}",
+    "exportCopy": "Copy image",
+    "exportDownload": "Download",
+    "exportShare": "Share",
+    "exportCopied": "Image copied. Paste it into the group chat.",
+    "exportCopyFailed": "This browser cannot copy images. Use Download instead.",
+    "exportFailed": "Could not make the image. Try again later.",
+    "exportUnpaidCount": "{count} not paid",
+    "exportWorking": "Brewing the image…",
+    "exportZoom": "View full size"
   },
   "period": {
     "label": "Period",
@@ -909,6 +922,21 @@
     "downloadedOnly": "Image downloaded.",
     "failed": "Could not make the image. Try again later.",
     "ready": "Image ready"
+  },
+  "duesImage": {
+    "label": "DUES",
+    "transfer": "Bank transfer",
+    "perPerson": "Per person",
+    "note": "Reference",
+    "noteValue": "Name + {date}",
+    "noBank": "Ask the treasurer how to pay.",
+    "progress": "{paid}/{total} paid",
+    "remaining": "Still owed",
+    "allPaid": "All paid! Thanks, team",
+    "updated": "Updated {time}",
+    "paid": "Paid",
+    "unpaid": "Not paid",
+    "exempt": "Free"
   },
   "og": {
     "fullTime": "FULL TIME",
