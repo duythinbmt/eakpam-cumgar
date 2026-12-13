@@ -104,6 +104,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/[
               fullName: player.full_name,
               displayName: player.display_name,
               birthYear: player.birth_year,
+              origin: player.origin,
               position: player.position,
               foot: player.preferred_foot,
               avatarUrl: player.avatarUrl,
